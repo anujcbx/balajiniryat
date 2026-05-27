@@ -788,27 +788,38 @@ const ROLE_PERMS = {
 };
 let currentUser = null;
 
-function doLogin() {
-  const u = document.getElementById('login-user').value.trim();
-  const p = document.getElementById('login-pass').value;
-  const found = USERS.find(x=>x.username===u && x.password===p);
-  if(!found) { document.getElementById('login-err').textContent='❌ Invalid username or password.'; return; }
-  currentUser = found;
-  document.getElementById('login-screen').style.display='none';
-  document.getElementById('user-avatar').textContent = found.name[0].toUpperCase();
-  document.getElementById('user-avatar').style.background = found.color;
-  document.getElementById('user-name-display').textContent = found.name;
-  document.getElementById('user-role-display').textContent = found.roleLabel;
-  document.getElementById('um-name').textContent = found.name;
-  document.getElementById('um-role').textContent = found.roleLabel;
-  // Restrict sidebar for customer
-  if(found.role==='customer') {
-    document.querySelectorAll('nav a').forEach(a=>{ if(!a.getAttribute('onclick').includes("'customer'")) a.style.display='none'; });
-    showPage('customer', document.querySelector("nav a[onclick*=\"'customer'\"]"));
-  } else {
-    renderDashboard();
+async function doLogin() {
+
+  const u = document.getElementById('login-user').value.trim()
+  const p = document.getElementById('login-pass').value
+
+  const { data, error } = await client
+    .from('users')
+    .select('*')
+    .eq('username', u)
+    .eq('password', p)
+    .single()
+
+  if(error || !data) {
+    document.getElementById('login-err').textContent =
+      '❌ Invalid username or password.'
+    return
   }
-  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+
+  currentUser = data
+
+  document.getElementById('login-screen').style.display='none'
+
+  document.getElementById('user-avatar').textContent =
+    data.name[0].toUpperCase()
+
+  document.getElementById('user-name-display').textContent =
+    data.name
+
+  document.getElementById('user-role-display').textContent =
+    data.role
+
+  renderDashboard()
 }
 function showUserMenu() {
   const m = document.getElementById('user-menu');
