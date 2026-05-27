@@ -788,52 +788,62 @@ const ROLE_PERMS = {
 };
 let currentUser = null;
 
-async 
 async function doLogin() {
 
   const u = document.getElementById('login-user').value.trim()
   const p = document.getElementById('login-pass').value
+
+  console.log("Trying Login:", u, p)
 
   const { data, error } = await client
     .from('users')
     .select('*')
     .eq('username', u)
     .eq('password', p)
-    .single()
 
-  if (error || !data) {
+  console.log("DATA:", data)
+  console.log("ERROR:", error)
+
+  if (error || !data || data.length === 0) {
+
     document.getElementById('login-err').textContent =
       '❌ Invalid username or password.'
+
     return
   }
 
+  const user = data[0]
+
   currentUser = {
-    ...data,
-    roleLabel: data.role,
+    ...user,
+    roleLabel: user.role,
     color: '#1a3a5c'
   }
 
   document.getElementById('login-screen').style.display = 'none'
 
   document.getElementById('user-avatar').textContent =
-    data.name[0].toUpperCase()
+    user.name[0].toUpperCase()
 
   document.getElementById('user-avatar').style.background =
     '#1a3a5c'
 
   document.getElementById('user-name-display').textContent =
-    data.name
+    user.name
 
   document.getElementById('user-role-display').textContent =
-    data.role
+    user.role
 
   document.getElementById('um-name').textContent =
-    data.name
+    user.name
 
   document.getElementById('um-role').textContent =
-    data.role
+    user.role
 
   renderDashboard()
+
+  showNotif('✅ Login Successful')
+
 }
   
 function showUserMenu() {
