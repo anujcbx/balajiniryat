@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balaji Niryaat Pvt Ltd — Stock & Production System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --primary: #1a3a5c;
+  --accent: #e67e22;
+  --accent2: #27ae60;
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --border: #d1dce8;
+  --text: #1e2d3d;
+  --muted: #6b7f93;
+  --danger: #e74c3c;
+  --warning: #f39c12;
+  --info: #2980b9;
+  --sidebar-w: 220px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);background:var(--primary);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;}
+.logo-area{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.12);}
+.logo-area h2{font-size:15px;font-weight:700;line-height:1.3;color:#fff;}
+.logo-area span{font-size:10px;color:rgba(255,255,255,0.55);letter-spacing:1px;text-transform:uppercase;}
+nav{flex:1;padding:12px 0;overflow-y:auto;}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 18px;color:rgba(255,255,255,0.75);text-decoration:none;font-size:13.5px;cursor:pointer;transition:all .2s;}
+nav a:hover,nav a.active{background:rgba(255,255,255,0.12);color:#fff;border-left:3px solid var(--accent);}
+nav a .ico{font-size:16px;width:20px;text-align:center;}
+nav .nav-section{font-size:10px;color:rgba(255,255,255,0.35);padding:14px 18px 4px;letter-spacing:1.2px;text-transform:uppercase;}
+.sidebar-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,0.1);font-size:11px;color:rgba(255,255,255,0.4);}
+
+/* MAIN */
+#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar h1{font-size:17px;font-weight:600;color:var(--primary);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.badge-date{font-size:12px;color:var(--muted);background:var(--bg);padding:4px 10px;border-radius:20px;}
+.import-btn{background:var(--accent);color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.import-btn:hover{opacity:.9;}
+
+/* CONTENT */
+.page{display:none;padding:24px;animation:fadeIn .25s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px;}
+.kpi{background:var(--card);border-radius:10px;padding:18px 20px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--accent);}
+.kpi.green::before{background:var(--accent2);}
+.kpi.blue::before{background:var(--info);}
+.kpi.red::before{background:var(--danger);}
+.kpi.orange::before{background:var(--warning);}
+.kpi label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+.kpi .val{font-size:26px;font-weight:700;color:var(--primary);margin:4px 0 2px;}
+.kpi .sub{font-size:11px;color:var(--muted);}
+
+/* TABLES */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.table-toolbar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.table-toolbar h3{font-size:14px;font-weight:600;color:var(--primary);flex:1;}
+.btn{padding:7px 14px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;}
+.btn:hover{background:var(--bg);}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary);}
+.btn.primary:hover{opacity:.9;}
+.btn.success{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.btn.danger{background:var(--danger);color:#fff;border-color:var(--danger);}
+
+/* FILTER ROW */
+.filter-row{display:flex;gap:6px;padding:10px 16px;background:#f7fafd;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center;}
+.filter-row input,.filter-row select{border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:12px;background:#fff;outline:none;min-width:90px;}
+.filter-row input:focus,.filter-row select:focus{border-color:var(--primary);}
+.filter-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-right:2px;}
+
+.scroll-x{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{background:#f0f4f8;color:var(--primary);font-weight:600;padding:9px 10px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;position:sticky;top:0;}
+tbody tr{border-bottom:1px solid #eef2f7;transition:background .1s;}
+tbody tr:hover{background:#f5f9ff;}
+tbody td{padding:8px 10px;vertical-align:middle;white-space:nowrap;}
+tbody tr.selected-row{background:#e8f4fd !important;}
+
+.pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;}
+.pill.green{background:#d4f0e4;color:#1a7a45;}
+.pill.blue{background:#d4e9f7;color:#1a5a8a;}
+.pill.orange{background:#fde9d4;color:#a85a10;}
+.pill.red{background:#fdd4d4;color:#a81010;}
+.pill.purple{background:#e8d4f0;color:#6a10a8;}
+.pill.grey{background:#e8e8e8;color:#555;}
+
+/* PROCESS badge */
+.proc-ctl{background:#d4e9f7;color:#1a5a8a;padding:2px 7px;border-radius:10px;font-size:11px;}
+.proc-slt{background:#fde9d4;color:#a85a10;padding:2px 7px;border-radius:10px;font-size:11px;}
+.proc-raw{background:#d4f0e4;color:#1a7a45;padding:2px 7px;border-radius:10px;font-size:11px;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:12px;width:90%;max-width:900px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-head h3{font-size:16px;font-weight:700;color:var(--primary);}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);}
+.modal-body{padding:24px;}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;}
+.detail-item label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;display:block;margin-bottom:3px;}
+.detail-item span{font-size:14px;font-weight:600;color:var(--text);}
+.section-title{font-size:13px;font-weight:700;color:var(--primary);margin:20px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--accent);}
+
+/* MTR TABLE */
+.mtr-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+.mtr-table th{background:var(--primary);color:#fff;padding:8px 10px;text-align:center;}
+.mtr-table td{border:1px solid var(--border);padding:7px 10px;text-align:center;}
+.mtr-table tr:nth-child(even) td{background:#f7fafd;}
+.pass{color:var(--accent2);font-weight:700;}
+.fail{color:var(--danger);font-weight:700;}
+
+/* TRACKING */
+.track-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;}
+.track-card h4{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:12px;}
+.track-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.track-node{background:#f0f4f8;border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:12px;min-width:120px;}
+.track-node .tn-label{font-size:10px;color:var(--muted);text-transform:uppercase;}
+.track-node .tn-val{font-weight:700;color:var(--primary);}
+.track-arrow{font-size:18px;color:var(--muted);}
+.track-children{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.child-node{background:#e8f4fd;border:1px solid #b3d6f0;border-radius:8px;padding:8px 12px;font-size:12px;}
+.child-node .cn-label{font-size:10px;color:#666;}
+.child-node .cn-val{font-weight:600;color:var(--info);}
+
+/* DASHBOARD CHARTS (CSS only) */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.chart-card h4{font-size:13px;font-weight:600;color:var(--primary);margin-bottom:14px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;background:var(--info);border-radius:4px 4px 0 0;transition:height .4s;}
+.bar-label{font-size:10px;color:var(--muted);text-align:center;}
+.bar-val{font-size:10px;font-weight:700;color:var(--primary);}
+.donut-wrap{display:flex;align-items:center;gap:18px;}
+.legend-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.legend-list li{display:flex;align-items:center;gap:6px;font-size:12px;}
+.leg-dot{width:12px;height:12px;border-radius:50%;}
+
+/* ACTIONS COLUMN */
+.action-btn{background:none;border:none;cursor:pointer;padding:3px 6px;border-radius:4px;font-size:14px;transition:background .1s;}
+.action-btn:hover{background:#eef2f7;}
+
+/* CUSTOMER SELECT MODE */
+.customer-bar{background:#1a3a5c;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-radius:10px;margin-bottom:16px;}
+.customer-bar h4{font-size:14px;font-weight:600;}
+.customer-bar span{font-size:13px;color:rgba(255,255,255,.7);}
+.selected-count{background:var(--accent);color:#fff;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700;}
+
+/* SUMMARY PANEL */
+.summary-panel{background:#f0f9f4;border:1px solid #a8dab5;border-radius:10px;padding:16px 20px;margin-top:16px;}
+.summary-panel h4{font-size:13px;font-weight:700;color:#1a5a35;margin-bottom:10px;}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.sum-item label{font-size:10px;color:#3a7a55;text-transform:uppercase;}
+.sum-item span{font-size:20px;font-weight:700;color:#1a5a35;display:block;}
+
+/* TABS */
+.tab-row{display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:20px;}
+.tab{padding:10px 18px;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--muted);font-weight:500;transition:all .2s;}
+.tab.active{color:var(--primary);border-bottom-color:var(--accent);font-weight:700;}
+.tab:hover{color:var(--primary);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* RECENT ACTIVITY */
+.activity-feed{list-style:none;display:flex;flex-direction:column;gap:0;}
+.activity-feed li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f7;}
+.activity-feed li:last-child{border-bottom:none;}
+.act-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.act-text{font-size:12.5px;color:var(--text);flex:1;}
+.act-text b{color:var(--primary);}
+.act-time{font-size:11px;color:var(--muted);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:#f0f4f8;}
+::-webkit-scrollbar-thumb{background:#b0c0d0;border-radius:3px;}
+
+/* PRINT */
+@media print{#sidebar,#topbar,.table-toolbar,.filter-row,.btn,.modal-bg{display:none!important;}#main{margin-left:0;}}
+
+/* NOTIFICATION */
+.notif{position:fixed;bottom:24px;right:24px;background:var(--accent2);color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;transform:translateY(80px);transition:transform .3s;box-shadow:0 4px 20px rgba(0,0,0,.2);}
+.notif.show{transform:none;}
+
+/* MTR DETAIL */
+.mtr-header{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px;}
+.mtr-field{border:1px solid var(--border);border-radius:6px;padding:10px 12px;}
+.mtr-field label{font-size:10px;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:2px;}
+.mtr-field span{font-size:14px;font-weight:600;color:var(--primary);}
+
+/* LOGIN SCREEN */
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0d2137 0%,#1a3a5c 60%,#1a5c3a 100%);z-index:9999;display:flex;align-items:center;justify-content:center;}
+.login-box{background:#fff;border-radius:16px;padding:40px 36px;width:380px;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo h2{font-size:20px;font-weight:800;color:var(--primary);margin-bottom:2px;}
+.login-logo p{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.login-logo .logo-icon{font-size:42px;margin-bottom:8px;}
+.login-field{margin-bottom:16px;}
+.login-field label{display:block;font-size:12px;font-weight:600;color:var(--primary);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.login-field input,.login-field select{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;outline:none;transition:border .2s;}
+.login-field input:focus,.login-field select:focus{border-color:var(--primary);}
+.login-btn{width:100%;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:opacity .2s;}
+.login-btn:hover{opacity:.88;}
+.login-error{color:var(--danger);font-size:12px;text-align:center;margin-top:8px;min-height:18px;font-weight:600;}
+
+/* COIL STATUS ROWS */
+tbody tr.status-held{background:#fff8e1 !important;}
+tbody tr.status-held:hover{background:#fff0c0 !important;}
+tbody tr.status-blocked{background:#fdecea !important;}
+tbody tr.status-blocked:hover{background:#f9d0cc !important;}
+tbody tr.status-available{background:#fff !important;}
+tbody tr.status-dispatched{background:#f0faf4 !important;}
+.status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+.status-available .status-dot{background:#27ae60;}
+.status-held .status-dot{background:#f39c12;}
+.status-blocked .status-dot{background:#e74c3c;}
+.status-dispatched .status-dot{background:#2980b9;}
+
+/* PRICE CELL */
+.price-cell{font-weight:700;color:#1a5a35;}
+.price-locked{color:var(--muted);font-size:12px;letter-spacing:1px;}
+
+/* USER CHIP */
+.user-chip{display:flex;align-items:center;gap:7px;background:#f0f4f8;padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1.5px solid var(--border);transition:border .2s;}
+.user-chip:hover{border-color:var(--primary);}
+.user-avatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;}
+
+/* STATUS LEGEND */
+.legend-bar{display:flex;gap:16px;padding:10px 16px;background:#f7fafd;border-bottom:1px solid var(--border);font-size:12px;align-items:center;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:5px;}
+.leg-sq{width:14px;height:14px;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">🏭</div>
+      <h2>Balaji Niryaat Pvt Ltd</h2>
+      <p>Stock &amp; Production System</p>
+    </div>
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter username" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔐 Login</button>
+    <div class="login-error" id="login-err"></div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);text-align:center;">
+      Demo logins: admin/admin123 &nbsp;|&nbsp; manager/mgr123 &nbsp;|&nbsp; staff/staff123 &nbsp;|&nbsp; customer/cust123
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo-area">
+    <h2>Balaji Niryaat<br>Pvt Ltd</h2>
+    <span>Stock &amp; Production</span>
+  </div>
+  <nav>
+    <div class="nav-section">Overview</div>
+    <a class="active" onclick="showPage('dashboard',this)"><span class="ico">📊</span> Dashboard</a>
+
+    <div class="nav-section">Stock</div>
+    <a onclick="showPage('coilmaster',this)"><span class="ico">🗂️</span> Coil Master</a>
+    <a onclick="showPage('products',this)"><span class="ico">📦</span> Products</a>
+    <a onclick="showPage('customer',this)"><span class="ico">🛒</span> Customer Selection</a>
+
+    <div class="nav-section">Quality</div>
+    <a onclick="showPage('mtr',this)"><span class="ico">🧪</span> Material Test Reports</a>
+
+    <div class="nav-section">Processing</div>
+    <a onclick="showPage('ctl',this)"><span class="ico">✂️</span> Cut To Length</a>
+    <a onclick="showPage('slitting',this)"><span class="ico">🔁</span> Slitting</a>
+    <a onclick="showPage('tracking',this)"><span class="ico">📍</span> Coil Tracking</a>
+
+    <div class="nav-section">Reports</div>
+    <a onclick="showPage('reports',this)"><span class="ico">📄</span> Stock Report</a>
+  </nav>
+  <div class="sidebar-footer">v1.0 &nbsp;|&nbsp; BNPL &copy; 2025</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar" id="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <div class="topbar-right">
+      <span class="badge-date" id="today-date"></span>
+      <div class="user-chip" onclick="showUserMenu()">
+        <div class="user-avatar" id="user-avatar" style="background:#1a3a5c;">A</div>
+        <div><div id="user-name-display" style="font-weight:700;color:var(--primary);">Admin</div><div id="user-role-display" style="font-size:10px;color:var(--muted);">Administrator</div></div>
+        <span style="color:var(--muted);font-size:10px;">▼</span>
+      </div>
+      <div id="user-menu" style="display:none;position:absolute;top:52px;right:24px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.15);z-index:200;min-width:200px;overflow:hidden;">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);background:#f7fafd;">
+          <div style="font-size:13px;font-weight:700;color:var(--primary)" id="um-name">Admin User</div>
+          <div style="font-size:11px;color:var(--muted)" id="um-role">Administrator</div>
+        </div>
+        <div style="padding:6px 0;">
+          <div onclick="closeUserMenu()" style="padding:10px 16px;font-size:13px;cursor:pointer;color:var(--danger);font-weight:600;" onmouseover="this.style.background='#fdecea'" onmouseout="this.style.background=''">🚪 Logout</div>
+        </div>
+      </div>
+      <button class="import-btn" onclick="document.getElementById('xlImport').click()">📥 Import Excel</button>
+      <input type="file" id="xlImport" accept=".xlsx,.xls" style="display:none" onchange="importExcel(event)">
+      <button class="import-btn" style="background:var(--accent2)" onclick="exportExcel()">📤 Export</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION -->
+  <div class="notif" id="notif"></div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpi-row">
+      <div class="kpi blue"><label>Total Coils</label><div class="val" id="kpi-total">0</div><div class="sub">In stock</div></div>
+      <div class="kpi green"><label>Total Net Wt</label><div class="val" id="kpi-nw">0 MT</div><div class="sub">All coils</div></div>
+      <div class="kpi orange"><label>CTL Processed</label><div class="val" id="kpi-ctl">0</div><div class="sub">Jobs done</div></div>
+      <div class="kpi"><label>Slitting Jobs</label><div class="val" id="kpi-slt">0</div><div class="sub">Jobs done</div></div>
+      <div class="kpi red"><label>Pending MTR</label><div class="val" id="kpi-pmtr">0</div><div class="sub">Awaiting report</div></div>
+      <div class="kpi blue"><label>Products in Stock</label><div class="val" id="kpi-prod">0</div><div class="sub">All types</div></div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <h4>Stock by Grade (Top 6)</h4>
+        <div class="bar-chart" id="grade-chart"></div>
+      </div>
+      <div class="chart-card">
+        <h4>Stock by Process Type</h4>
+        <div class="donut-wrap">
+          <svg id="donut-svg" width="120" height="120" viewBox="0 0 120 120"></svg>
+          <ul class="legend-list" id="donut-legend"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="table-wrap">
+        <div class="table-toolbar"><h3>Recent Activity</h3></div>
+        <div style="padding:0 16px 16px;">
+          <ul class="activity-feed" id="activity-list"></ul>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar"><h3>Stock by Location</h3></div>
+        <div style="padding:12px 16px;">
+          <table>
+            <thead><tr><th>Location</th><th>Coils</th><th>Net Wt (MT)</th></tr></thead>
+            <tbody id="loc-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== COIL MASTER ===== -->
+  <div class="page" id="page-coilmaster">
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <h3>🗂️ Coil Master — All Stock</h3>
+        <button class="btn primary" onclick="openAddCoil()">➕ Add Coil</button>
+        <button class="btn" onclick="printTable('coil-table')">🖨️ Print</button>
+      </div>
+      <div class="filter-row" id="coilmaster-filters">
+        <span class="filter-label">Filters:</span>
+        <input type="text" id="f-date" placeholder="Date" oninput="filterCoils()">
+        <input type="text" id="f-mfr" placeholder="Mfr Coil No" oninput="filterCoils()">
+        <input type="text" id="f-bnpl" placeholder="BNPL Coil No" oninput="filterCoils()">
+        <select id="f-loc" onchange="filterCoils()"><option value="">Location</option></select>
+        <select id="f-g1" onchange="filterCoils()"><option value="">Grade 1</option></select>
+        <select id="f-g2" onchange="filterCoils()"><option value="">Grade 2</option></select>
+        <input type="text" id="f-thick" placeholder="Thickness" oninput="filterCoils()">
+        <input type="text" id="f-width" placeholder="Width" oninput="filterCoils()">
+        <select id="f-finish" onchange="filterCoils()"><option value="">Finish</option></select>
+        <select id="f-make" onchange="filterCoils()"><option value="">Make</option></select>
+        <select id="f-quality" onchange="filterCoils()"><option value="">Quality</option></select>
+        <select id="f-process" onchange="filterCoils()"><option value="">Process</option></select>
+        <select id="f-status" onchange="filterCoils()"><option value="">Status</option><option>Available</option><option>Held</option><option>Blocked</option><option>Dispatched</option></select>
+        <button class="btn" onclick="clearFilters()">✕ Clear</button>
+      </div>
+      <div class="scroll-x"><table id="coil-table">
+        <thead><tr>
+          <th>#</th><th>Date</th><th>Mfr Coil No</th><th>BNPL Coil No</th><th>Location</th>
+          <th>Grade 1</th><th>Grade 2</th><th>Thick</th><th>Act.Thick</th><th>T.Min</th><th>T.Max</th>
+          <th>Width</th><th>Act.Width</th><th>W.Min</th><th>W.Max</th><th>Length</th>
+          <th>Finish</th><th>Coating</th><th>Make</th><th>HSN</th><th>Pcs</th><th>NW (kg)</th><th>GW (kg)</th>
+          <th>Quality</th><th>Process</th><th>MTC</th><th>Remarks</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="coil-tbody"></tbody>
+      </table></div>
+    </div>
+    <div id="coil-summary-bar" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- ===== PRODUCTS ===== -->
+  <div class="page" id="page-products">
+    <div class="kpi-row" id="prod-kpi-row"></div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <h3>📦 Products Inventory</h3>
+        <button class="btn primary" onclick="openAddProduct()">➕ Add Product</button>
+        <button class="btn" onclick="printTable('prod-table')">🖨️ Print</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Filters:</span>
+        <select id="pf-type" onchange="filterProducts()"><option value="">Product Type</option></select>
+        <input type="text" id="pf-bnpl" placeholder="BNPL / Product No" oninput="filterProducts()">
+        <select id="pf-grade1" onchange="filterProducts()"><option value="">Grade 1</option></select>
+        <select id="pf-grade2" onchange="filterProducts()"><option value="">Grade 2</option></select>
+        <input type="text" id="pf-size" placeholder="Size / Thickness" oninput="filterProducts()">
+        <select id="pf-finish" onchange="filterProducts()"><option value="">Finish</option></select>
+        <select id="pf-make" onchange="filterProducts()"><option value="">Make</option></select>
+        <select id="pf-status" onchange="filterProducts()"><option value="">Status</option><option>Available</option><option>Held</option><option>Blocked</option><option>Dispatched</option></select>
+        <button class="btn" onclick="clearProductFilters()">✕ Clear</button>
+      </div>
+      <!-- Status legend -->
+      <div class="legend-bar">
+        <b style="font-size:11px;color:var(--muted)">Status:</b>
+        <div class="leg-item"><div class="leg-sq" style="background:#fff;border:1px solid #ccc;"></div>Available</div>
+        <div class="leg-item"><div class="leg-sq" style="background:#fff8e1;border:1px solid #f39c12;"></div>Held</div>
+        <div class="leg-item"><div class="leg-sq" style="background:#fdecea;border:1px solid #e74c3c;"></div>Blocked</div>
+        <div class="leg-item"><div class="leg-sq" style="background:#e8f0fe;border:1px solid #2980b9;"></div>Dispatched</div>
+        &nbsp;&nbsp;
+        <b style="font-size:11px;color:var(--muted)">Types:</b>
+        <div class="leg-item">📐 Angle</div>
+        <div class="leg-item">🔩 Pipe</div>
+        <div class="leg-item">📏 Flat Bar</div>
+        <div class="leg-item">🔲 Channel</div>
+        <div class="leg-item">⬛ Sheet</div>
+        <div class="leg-item">⚫ Round Bar</div>
+      </div>
+      <div class="scroll-x"><table id="prod-table">
+        <thead><tr>
+          <th>#</th><th>Date</th><th>Product No</th><th>Type</th><th>Grade 1</th><th>Grade 2</th>
+          <th>Size / Spec</th><th>Thickness</th><th>Length (mm)</th><th>Finish</th><th>Make</th>
+          <th>HSN</th><th>Pcs / Bundles</th><th>NW (kg)</th><th>GW (kg)</th>
+          <th>Quality</th><th>Source Coil</th><th>MTC</th><th>Status</th>
+          <th id="prod-price-th" style="display:none">Sell ₹/kg</th>
+          <th id="prod-cost-th" style="display:none">Cost ₹/kg</th>
+          <th id="prod-pl-th" style="display:none">P/L</th>
+          <th>Remarks</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="prod-tbody"></tbody>
+      </table></div>
+    </div>
+    <div id="prod-summary-bar" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- ===== CUSTOMER SELECTION ===== -->
+  <div class="page" id="page-customer">
+    <div class="customer-bar">
+      <div>
+        <h4>🛒 Customer Coil Selection Mode</h4>
+        <span>Select coils from inventory to create a customer order</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span>Selected: <span class="selected-count" id="sel-count">0</span></span>
+        <button class="btn primary" onclick="generateOrder()">📋 Generate Order</button>
+        <button class="btn" onclick="clearSelection()">✕ Clear</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <h3>Available Coils</h3>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Filters:</span>
+        <input type="text" id="cf-mfr" placeholder="Mfr Coil No" oninput="filterCustomer()">
+        <input type="text" id="cf-bnpl" placeholder="BNPL Coil No" oninput="filterCustomer()">
+        <select id="cf-g1" onchange="filterCustomer()"><option value="">Grade 1</option></select>
+        <select id="cf-g2" onchange="filterCustomer()"><option value="">Grade 2</option></select>
+        <input type="text" id="cf-thick" placeholder="Thickness" oninput="filterCustomer()">
+        <input type="text" id="cf-width" placeholder="Width" oninput="filterCustomer()">
+        <select id="cf-finish" onchange="filterCustomer()"><option value="">Finish</option></select>
+        <select id="cf-make" onchange="filterCustomer()"><option value="">Make</option></select>
+        <select id="cf-loc" onchange="filterCustomer()"><option value="">Location</option></select>
+        <button class="btn" onclick="clearCustomerFilters()">✕ Clear</button>
+      </div>
+      <div class="scroll-x"><table>
+        <thead><tr>
+          <th><input type="checkbox" id="sel-all" onchange="toggleSelectAll(this)"></th>
+          <th>BNPL Coil No</th><th>Mfr Coil No</th><th>Grade 1</th><th>Grade 2</th>
+          <th>Thick</th><th>Width</th><th>Length</th><th>Finish</th><th>Make</th>
+          <th>HSN</th><th>NW (kg)</th><th>GW (kg)</th><th>Location</th><th>Quality</th><th>MTC</th><th>Status</th>
+        </tr></thead>
+        <tbody id="cust-tbody"></tbody>
+      </table></div>
+    </div>
+    <div class="summary-panel" id="cust-summary" style="display:none;">
+      <h4>📦 Selection Summary</h4>
+      <div class="summary-grid">
+        <div class="sum-item"><label>Coils Selected</label><span id="sum-coils">0</span></div>
+        <div class="sum-item"><label>Total Pcs</label><span id="sum-pcs">0</span></div>
+        <div class="sum-item"><label>Net Weight</label><span id="sum-nw">0 kg</span></div>
+        <div class="sum-item"><label>Gross Weight</label><span id="sum-gw">0 kg</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MTR ===== -->
+  <div class="page" id="page-mtr">
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <h3>🧪 Material Test Reports (MTR)</h3>
+        <button class="btn primary" onclick="openAddMTR()">➕ Add MTR</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Filters:</span>
+        <input type="text" id="mf-bnpl" placeholder="BNPL Coil No" oninput="filterMTR()">
+        <input type="text" id="mf-heat" placeholder="Heat No" oninput="filterMTR()">
+        <select id="mf-grade" onchange="filterMTR()"><option value="">Grade</option></select>
+        <select id="mf-result" onchange="filterMTR()"><option value="">Result</option><option>PASS</option><option>FAIL</option></select>
+      </div>
+      <div class="scroll-x"><table>
+        <thead><tr>
+          <th>#</th><th>BNPL Coil No</th><th>Mfr Coil No</th><th>Heat No</th><th>Grade</th>
+          <th>Thick</th><th>Width</th><th>Make</th><th>C%</th><th>Si%</th><th>Mn%</th>
+          <th>P%</th><th>S%</th><th>Cr%</th><th>Ni%</th><th>Mo%</th>
+          <th>YS (MPa)</th><th>UTS (MPa)</th><th>Elong%</th><th>HRB</th><th>Result</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="mtr-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ===== CTL ===== -->
+  <div class="page" id="page-ctl">
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <h3>✂️ Cut To Length Log</h3>
+        <button class="btn primary" onclick="openAddCTL()">➕ New CTL Job</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Filters:</span>
+        <input type="text" id="ctlf-bnpl" placeholder="BNPL Coil No" oninput="filterCTL()">
+        <input type="text" id="ctlf-date" placeholder="Date" oninput="filterCTL()">
+        <select id="ctlf-status" onchange="filterCTL()"><option value="">Status</option><option>Pending</option><option>In Progress</option><option>Done</option></select>
+      </div>
+      <div class="scroll-x"><table>
+        <thead><tr>
+          <th>#</th><th>Job Date</th><th>BNPL Coil No</th><th>Parent Coil</th><th>Cut Length (mm)</th>
+          <th>No. of Sheets</th><th>Sheet Wt (kg)</th><th>Total Wt (kg)</th><th>Scrap (kg)</th><th>Operator</th><th>Status</th><th>Remarks</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="ctl-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ===== SLITTING ===== -->
+  <div class="page" id="page-slitting">
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <h3>🔁 Slitting Log</h3>
+        <button class="btn primary" onclick="openAddSlitting()">➕ New Slitting Job</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Filters:</span>
+        <input type="text" id="sltf-bnpl" placeholder="BNPL Coil No" oninput="filterSlitting()">
+        <input type="text" id="sltf-date" placeholder="Date" oninput="filterSlitting()">
+        <select id="sltf-status" onchange="filterSlitting()"><option value="">Status</option><option>Pending</option><option>In Progress</option><option>Done</option></select>
+      </div>
+      <div class="scroll-x"><table>
+        <thead><tr>
+          <th>#</th><th>Job Date</th><th>BNPL Coil No</th><th>Parent Coil</th><th>Slit Width(s) (mm)</th>
+          <th>No. of Strips</th><th>Strip Wt (kg)</th><th>Total Wt (kg)</th><th>Scrap (kg)</th><th>Operator</th><th>Status</th><th>Remarks</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="slt-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ===== TRACKING ===== -->
+  <div class="page" id="page-tracking">
+    <div class="table-wrap" style="margin-bottom:16px;">
+      <div class="table-toolbar">
+        <h3>📍 Coil Lifecycle Tracking</h3>
+        <input type="text" id="track-search" placeholder="Search BNPL Coil No…" style="border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:13px;outline:none;width:220px;" oninput="renderTracking()">
+      </div>
+    </div>
+    <div id="tracking-cards"></div>
+  </div>
+
+  <!-- ===== REPORTS ===== -->
+  <div class="page" id="page-reports">
+    <div class="tab-row">
+      <div class="tab active" onclick="switchTab(this,'rep-stock')">📦 Stock Summary</div>
+      <div class="tab" onclick="switchTab(this,'rep-grade')">📊 Grade-wise</div>
+      <div class="tab" onclick="switchTab(this,'rep-location')">📍 Location-wise</div>
+      <div class="tab" onclick="switchTab(this,'rep-process')">⚙️ Process-wise</div>
+      <div class="tab" onclick="switchTab(this,'rep-finish')">✨ Finish-wise</div>
+      <div class="tab" onclick="switchTab(this,'rep-scrap')">♻️ Scrap</div>
+      <div class="tab" id="tab-profit" onclick="switchTab(this,'rep-profit')" style="display:none;">💰 Profit/Loss</div>
+      <div class="tab" onclick="switchTab(this,'rep-products')">📦 Products</div>
+    </div>
+    <div class="tab-pane active" id="rep-stock">
+      <div class="kpi-row" id="rep-kpis"></div>
+      <div class="table-wrap"><div class="table-toolbar"><h3>Full Stock List</h3><button class="btn primary" onclick="exportExcel()">📤 Export Excel</button></div>
+      <div class="scroll-x"><table id="rep-full-table">
+        <thead><tr><th>BNPL Coil No</th><th>Mfr Coil No</th><th>Grade 1</th><th>Grade 2</th><th>Thick</th><th>Width</th><th>Finish</th><th>Make</th><th>NW (kg)</th><th>GW (kg)</th><th>Location</th><th>Process</th><th>Quality</th></tr></thead>
+        <tbody id="rep-stock-tbody"></tbody>
+      </table></div></div>
+    </div>
+    <div class="tab-pane" id="rep-grade">
+      <div class="table-wrap"><div class="table-toolbar"><h3>Grade-wise Summary</h3></div>
+      <table><thead><tr><th>Grade 1</th><th>Grade 2</th><th>Coils</th><th>Total NW (kg)</th><th>Total GW (kg)</th></tr></thead><tbody id="rep-grade-tbody"></tbody></table></div>
+    </div>
+    <div class="tab-pane" id="rep-location">
+      <div class="table-wrap"><div class="table-toolbar"><h3>Location-wise Summary</h3></div>
+      <table><thead><tr><th>Location</th><th>Coils</th><th>Total NW (kg)</th><th>Total GW (kg)</th></tr></thead><tbody id="rep-loc-tbody"></tbody></table></div>
+    </div>
+    <div class="tab-pane" id="rep-process">
+      <div class="table-wrap"><div class="table-toolbar"><h3>Process-wise Summary</h3></div>
+      <table><thead><tr><th>Process</th><th>Coils</th><th>Total NW (kg)</th></tr></thead><tbody id="rep-proc-tbody"></tbody></table></div>
+    </div>
+    <div class="tab-pane" id="rep-finish">
+      <div class="table-wrap"><div class="table-toolbar"><h3>Finish-wise Summary</h3><button class="btn primary" onclick="exportFinishReport()">📤 Export</button></div>
+      <div class="scroll-x"><table><thead><tr><th>Finish</th><th>Coils</th><th>Total NW (kg)</th><th>Total GW (kg)</th><th>Avg NW (kg)</th><th>Grade(s)</th></tr></thead><tbody id="rep-finish-tbody"></tbody></table></div>
+      </div>
+      <div style="margin-top:16px;" id="rep-finish-detail"></div>
+    </div>
+    <div class="tab-pane" id="rep-scrap">
+      <div class="kpi-row" id="scrap-kpis"></div>
+      <div class="table-wrap"><div class="table-toolbar"><h3>Scrap Generation — Per Coil</h3></div>
+      <div class="scroll-x"><table><thead><tr><th>BNPL Coil No</th><th>Grade</th><th>Operation</th><th>Date</th><th>Input Wt (kg)</th><th>Output Wt (kg)</th><th>Scrap (kg)</th><th>Scrap %</th><th>Operator</th><th>Status</th></tr></thead><tbody id="rep-scrap-tbody"></tbody></table></div></div>
+    </div>
+    <div class="tab-pane" id="rep-products">
+      <div class="table-wrap"><div class="table-toolbar"><h3>Product-type Summary</h3></div>
+      <table><thead><tr><th>Type</th><th>Items</th><th>Total Pcs</th><th>Total NW (kg)</th><th>Available</th><th>Held</th><th>Blocked</th><th>Dispatched</th></tr></thead><tbody id="rep-prod-tbody"></tbody></table></div>
+      <div class="table-wrap" style="margin-top:16px;"><div class="table-toolbar"><h3>All Products</h3><button class="btn primary" onclick="exportProductsExcel()">📤 Export</button></div>
+      <div class="scroll-x"><table><thead><tr><th>Product No</th><th>Type</th><th>Grade</th><th>Size</th><th>Finish</th><th>Make</th><th>HSN</th><th>Pcs</th><th>NW (kg)</th><th>Source Coil</th><th>Status</th></tr></thead><tbody id="rep-prod-all-tbody"></tbody></table></div></div>
+    </div>
+
+    <div class="tab-pane" id="rep-profit">
+      <div class="kpi-row" id="profit-kpis"></div>
+      <div class="table-wrap"><div class="table-toolbar"><h3>Profit / Loss per Coil</h3><button class="btn primary" onclick="exportProfitReport()">📤 Export</button></div>
+      <div class="scroll-x"><table><thead><tr><th>BNPL Coil No</th><th>Grade</th><th>Thick×Width</th><th>NW (kg)</th><th>Cost ₹/kg</th><th>Sell ₹/kg</th><th>Interest ₹/kg</th><th>Days Held</th><th>Total Cost</th><th>Revenue</th><th>Profit/Loss</th><th>Margin %</th><th>Status</th></tr></thead><tbody id="rep-profit-tbody"></tbody></table></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<!-- Coil Detail Modal -->
+<div class="modal-bg" id="modal-coil-detail">
+  <div class="modal">
+    <div class="modal-head"><h3 id="mcd-title">Coil Detail</h3><button class="modal-close" onclick="closeModal('modal-coil-detail')">✕</button></div>
+    <div class="modal-body" id="mcd-body"></div>
+  </div>
+</div>
+
+<!-- Add/Edit Coil Modal -->
+<div class="modal-bg" id="modal-add-coil">
+  <div class="modal">
+    <div class="modal-head"><h3 id="mac-title">Add Coil</h3><button class="modal-close" onclick="closeModal('modal-add-coil')">✕</button></div>
+    <div class="modal-body">
+      <div class="detail-grid" id="coil-form-grid"></div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('modal-add-coil')">Cancel</button>
+        <button class="btn primary" onclick="saveCoil()">💾 Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MTR Detail Modal -->
+<div class="modal-bg" id="modal-mtr-detail">
+  <div class="modal">
+    <div class="modal-head"><h3 id="mmt-title">Material Test Report</h3><button class="modal-close" onclick="closeModal('modal-mtr-detail')">✕</button></div>
+    <div class="modal-body" id="mmt-body"></div>
+  </div>
+</div>
+
+<!-- Order Modal -->
+<div class="modal-bg" id="modal-order">
+  <div class="modal">
+    <div class="modal-head"><h3>📋 Customer Order</h3><button class="modal-close" onclick="closeModal('modal-order')">✕</button></div>
+    <div class="modal-body" id="order-body"></div>
+  </div>
+</div>
+
+<!-- Add CTL Modal -->
+<div class="modal-bg" id="modal-add-ctl">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-head"><h3>✂️ New CTL Job</h3><button class="modal-close" onclick="closeModal('modal-add-ctl')">✕</button></div>
+    <div class="modal-body">
+      <div class="detail-grid" id="ctl-form-grid" style="grid-template-columns:1fr 1fr;"></div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('modal-add-ctl')">Cancel</button>
+        <button class="btn primary" onclick="saveCTL()">💾 Save Job</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div class="modal-bg" id="modal-add-product">
+  <div class="modal">
+    <div class="modal-head"><h3 id="map-title">Add Product</h3><button class="modal-close" onclick="closeModal('modal-add-product')">✕</button></div>
+    <div class="modal-body">
+      <div class="detail-grid" id="prod-form-grid"></div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('modal-add-product')">Cancel</button>
+        <button class="btn primary" onclick="saveProduct()">💾 Save Product</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal-bg" id="modal-prod-detail">
+  <div class="modal">
+    <div class="modal-head"><h3 id="mpd-title">Product Detail</h3><button class="modal-close" onclick="closeModal('modal-prod-detail')">✕</button></div>
+    <div class="modal-body" id="mpd-body"></div>
+  </div>
+</div>
+
+<!-- Status Modal -->
+<div class="modal-bg" id="modal-status">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head"><h3>🏷️ Change Coil Status</h3><button class="modal-close" onclick="closeModal('modal-status')">✕</button></div>
+    <div id="status-modal-body"></div>
+  </div>
+</div>
+
+<!-- Add Slitting Modal -->
+<div class="modal-bg" id="modal-add-slt">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-head"><h3>🔁 New Slitting Job</h3><button class="modal-close" onclick="closeModal('modal-add-slt')">✕</button></div>
+    <div class="modal-body">
+      <div class="detail-grid" id="slt-form-grid" style="grid-template-columns:1fr 1fr;"></div>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('modal-add-slt')">Cancel</button>
+        <button class="btn primary" onclick="saveSlitting()">💾 Save Job</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== USERS & AUTH =====================
+const USERS = [
+  {username:'admin',   password:'admin123', name:'Admin User',    role:'admin',    roleLabel:'Administrator', color:'#8e44ad'},
+  {username:'manager', password:'mgr123',   name:'Rajesh Shah',   role:'manager',  roleLabel:'Manager',       color:'#1a3a5c'},
+  {username:'staff',   password:'staff123', name:'Suresh Kumar',  role:'staff',    roleLabel:'Staff',         color:'#27ae60'},
+  {username:'accounts',password:'acc123',   name:'Priya Mehta',   role:'accounts', roleLabel:'Accounts',      color:'#e67e22'},
+  {username:'customer',password:'cust123',  name:'Customer View', role:'customer', roleLabel:'Customer',      color:'#2980b9'},
+];
+// role permissions: canSeePrice, canEditPrice, canAddCoil, canSeeAllPages
+const ROLE_PERMS = {
+  admin:    {seePrice:true,  editPrice:true,  addCoil:true,  allPages:true},
+  manager:  {seePrice:true,  editPrice:false, addCoil:true,  allPages:true},
+  accounts: {seePrice:true,  editPrice:false, addCoil:false, allPages:true},
+  staff:    {seePrice:false, editPrice:false, addCoil:true,  allPages:true},
+  customer: {seePrice:false, editPrice:false, addCoil:false, allPages:false},
+};
+let currentUser = null;
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const found = USERS.find(x=>x.username===u && x.password===p);
+  if(!found) { document.getElementById('login-err').textContent='❌ Invalid username or password.'; return; }
+  currentUser = found;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('user-avatar').textContent = found.name[0].toUpperCase();
+  document.getElementById('user-avatar').style.background = found.color;
+  document.getElementById('user-name-display').textContent = found.name;
+  document.getElementById('user-role-display').textContent = found.roleLabel;
+  document.getElementById('um-name').textContent = found.name;
+  document.getElementById('um-role').textContent = found.roleLabel;
+  // Restrict sidebar for customer
+  if(found.role==='customer') {
+    document.querySelectorAll('nav a').forEach(a=>{ if(!a.getAttribute('onclick').includes("'customer'")) a.style.display='none'; });
+    showPage('customer', document.querySelector("nav a[onclick*=\"'customer'\"]"));
+  } else {
+    renderDashboard();
+  }
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+}
+function showUserMenu() {
+  const m = document.getElementById('user-menu');
+  m.style.display = m.style.display==='none'?'block':'none';
+}
+function closeUserMenu() {
+  document.getElementById('user-menu').style.display='none';
+  currentUser = null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-err').textContent='';
+  document.querySelectorAll('nav a').forEach(a=>a.style.display='');
+}
+document.addEventListener('click', e=>{ const m=document.getElementById('user-menu'); if(m && !m.contains(e.target) && !e.target.closest('.user-chip')) m.style.display='none'; });
+function canSeePrice() { return currentUser && ROLE_PERMS[currentUser.role]?.seePrice; }
+function canEditPrice() { return currentUser && ROLE_PERMS[currentUser.role]?.editPrice; }
+
+// ===================== DATA =====================
+let coils = [
+  {id:1,date:'2025-01-05',mfr:'JSPL-2024-001',bnpl:'BNPL-SS-001',location:'Warehouse A',grade1:'SS',grade2:'304',thick:'1.2',actThick:'1.18',tMin:'1.15',tMax:'1.25',width:'1250',actWidth:'1248',wMin:'1245',wMax:'1255',length:'2500',finish:'2B',coating:'None',make:'JSPL',pcs:1,nw:4800,gw:4950,quality:'Prime',process:'Raw',mtc:'Yes',remarks:'Good condition',photo:'',hsn:'7219',price:185,status:'Available',allocatedTo:''},
+  {id:2,date:'2025-01-08',mfr:'JSPL-2024-002',bnpl:'BNPL-SS-002',location:'Warehouse A',grade1:'SS',grade2:'316L',thick:'1.5',actThick:'1.49',tMin:'1.45',tMax:'1.55',width:'1500',actWidth:'1498',wMin:'1495',wMax:'1505',length:'2500',finish:'2B',coating:'None',make:'JSPL',pcs:1,nw:5800,gw:5980,quality:'Prime',process:'Raw',mtc:'Yes',remarks:'',photo:'',hsn:'7219',price:220,status:'Held',allocatedTo:'Apex Metals'},
+  {id:3,date:'2025-01-12',mfr:'SAIL-2024-101',bnpl:'BNPL-MS-001',location:'Warehouse B',grade1:'MS',grade2:'HR',thick:'2.0',actThick:'2.02',tMin:'1.95',tMax:'2.05',width:'1000',actWidth:'1002',wMin:'995',wMax:'1005',length:'3000',finish:'Hot Rolled',coating:'None',make:'SAIL',pcs:1,nw:7200,gw:7350,quality:'Prime',process:'Raw',mtc:'Yes',remarks:'',photo:'',hsn:'7208',price:72,status:'Available',allocatedTo:''},
+  {id:4,date:'2025-01-15',mfr:'TATA-2024-201',bnpl:'BNPL-AL-001',location:'Warehouse C',grade1:'AL',grade2:'1050',thick:'0.8',actThick:'0.79',tMin:'0.77',tMax:'0.83',width:'1000',actWidth:'1001',wMin:'998',wMax:'1003',length:'2000',finish:'Mill Finish',coating:'None',make:'HINDALCO',pcs:1,nw:2100,gw:2200,quality:'Prime',process:'Raw',mtc:'Yes',remarks:'',photo:'',hsn:'7606',price:310,status:'Blocked',allocatedTo:'Shree Industries'},
+  {id:5,date:'2025-01-18',mfr:'JSPL-2024-003',bnpl:'BNPL-SS-003',location:'Warehouse A',grade1:'SS',grade2:'202',thick:'0.6',actThick:'0.59',tMin:'0.57',tMax:'0.63',width:'1250',actWidth:'1251',wMin:'1248',wMax:'1253',length:'2500',finish:'BA',coating:'None',make:'JSPL',pcs:1,nw:3200,gw:3300,quality:'Prime',process:'Slitting',mtc:'Yes',remarks:'Slitting done',photo:'',hsn:'7219',price:165,status:'Available',allocatedTo:''},
+  {id:6,date:'2025-01-22',mfr:'SAIL-2024-102',bnpl:'BNPL-MS-002',location:'Warehouse B',grade1:'MS',grade2:'CR',thick:'1.0',actThick:'1.01',tMin:'0.97',tMax:'1.03',width:'900',actWidth:'901',wMin:'898',wMax:'903',length:'2000',finish:'Cold Rolled',coating:'None',make:'SAIL',pcs:1,nw:5500,gw:5650,quality:'2nd',process:'CTL',mtc:'No',remarks:'Slight edge waviness',photo:'',hsn:'7209',price:68,status:'Held',allocatedTo:'Metro Steel'},
+  {id:7,date:'2025-02-01',mfr:'POSCO-2025-001',bnpl:'BNPL-SS-004',location:'Yard',grade1:'SS',grade2:'430',thick:'1.0',actThick:'0.99',tMin:'0.97',tMax:'1.03',width:'1219',actWidth:'1220',wMin:'1217',wMax:'1222',length:'2500',finish:'2B',coating:'None',make:'POSCO',pcs:1,nw:4100,gw:4220,quality:'Prime',process:'Raw',mtc:'Yes',remarks:'',photo:'',hsn:'7219',price:148,status:'Available',allocatedTo:''},
+  {id:8,date:'2025-02-05',mfr:'POSCO-2025-002',bnpl:'BNPL-SS-005',location:'Warehouse A',grade1:'SS',grade2:'304L',thick:'3.0',actThick:'2.98',tMin:'2.95',tMax:'3.05',width:'1500',actWidth:'1499',wMin:'1496',wMax:'1503',length:'6000',finish:'No.1',coating:'None',make:'POSCO',pcs:1,nw:9800,gw:10100,quality:'Prime',process:'Raw',mtc:'Yes',remarks:'Heavy plate coil',photo:'',hsn:'7219',price:195,status:'Blocked',allocatedTo:'Galaxy Traders'},
+  {id:9,date:'2025-02-10',mfr:'HINDALCO-001',bnpl:'BNPL-AL-002',location:'Warehouse C',grade1:'AL',grade2:'3003',thick:'1.2',actThick:'1.19',tMin:'1.17',tMax:'1.23',width:'1250',actWidth:'1250',wMin:'1248',wMax:'1253',length:'2000',finish:'Mill Finish',coating:'Painted',make:'HINDALCO',pcs:1,nw:3100,gw:3200,quality:'Prime',process:'Raw',mtc:'Yes',remarks:'',photo:'',hsn:'7606',price:295,status:'Available',allocatedTo:''},
+  {id:10,date:'2025-02-15',mfr:'TATA-2025-001',bnpl:'BNPL-MS-003',location:'Warehouse B',grade1:'MS',grade2:'HR',thick:'2.5',actThick:'2.52',tMin:'2.47',tMax:'2.53',width:'1500',actWidth:'1502',wMin:'1498',wMax:'1504',length:'3000',finish:'Hot Rolled',coating:'None',make:'TATA',pcs:1,nw:11000,gw:11300,quality:'Prime',process:'Raw',mtc:'Yes',remarks:'',photo:'',hsn:'7208',price:78,status:'Available',allocatedTo:''},
+];
+
+let mtrData = [
+  {id:1,bnpl:'BNPL-SS-001',mfr:'JSPL-2024-001',heatNo:'H2024-001',grade:'304',thick:'1.2',width:'1250',make:'JSPL',c:0.045,si:0.42,mn:1.65,p:0.031,s:0.002,cr:18.12,ni:8.05,mo:0,ys:285,uts:620,elong:55,hrb:82,result:'PASS'},
+  {id:2,bnpl:'BNPL-SS-002',mfr:'JSPL-2024-002',heatNo:'H2024-002',grade:'316L',thick:'1.5',width:'1500',make:'JSPL',c:0.018,si:0.38,mn:1.72,p:0.028,s:0.001,cr:16.8,ni:10.12,mo:2.08,ys:270,uts:590,elong:50,hrb:79,result:'PASS'},
+  {id:3,bnpl:'BNPL-MS-001',mfr:'SAIL-2024-101',heatNo:'H2024-101',grade:'HR',thick:'2.0',width:'1000',make:'SAIL',c:0.12,si:0.25,mn:0.65,p:0.025,s:0.010,cr:0,ni:0,mo:0,ys:250,uts:410,elong:36,hrb:65,result:'PASS'},
+  {id:4,bnpl:'BNPL-SS-004',mfr:'POSCO-2025-001',heatNo:'H2025-001',grade:'430',thick:'1.0',width:'1219',make:'POSCO',c:0.06,si:0.35,mn:0.55,p:0.030,s:0.003,cr:16.5,ni:0.2,mo:0,ys:280,uts:450,elong:30,hrb:75,result:'PASS'},
+  {id:5,bnpl:'BNPL-SS-005',mfr:'POSCO-2025-002',heatNo:'H2025-002',grade:'304L',thick:'3.0',width:'1500',make:'POSCO',c:0.020,si:0.40,mn:1.80,p:0.029,s:0.001,cr:18.5,ni:8.80,mo:0,ys:265,uts:580,elong:52,hrb:78,result:'PASS'},
+];
+
+let ctlJobs = [
+  {id:1,date:'2025-02-20',bnpl:'BNPL-MS-002',parent:'BNPL-MS-002',cutLength:2000,sheets:5,sheetWt:1050,totalWt:5250,scrap:250,operator:'Ramesh K.',status:'Done',remarks:'Clean cut'},
+  {id:2,date:'2025-03-01',bnpl:'BNPL-SS-001',parent:'BNPL-SS-001',cutLength:1500,sheets:8,sheetWt:540,totalWt:4320,scrap:480,operator:'Suresh M.',status:'Done',remarks:''},
+  {id:3,date:'2025-03-10',bnpl:'BNPL-MS-003',parent:'BNPL-MS-003',cutLength:2500,sheets:6,sheetWt:1650,totalWt:9900,scrap:1100,operator:'Ramesh K.',status:'In Progress',remarks:'Running'},
+];
+
+let slitJobs = [
+  {id:1,date:'2025-02-18',bnpl:'BNPL-SS-003',parent:'BNPL-SS-003',slitWidths:'400,400,400',strips:3,stripWt:1050,totalWt:3150,scrap:50,operator:'Vijay P.',status:'Done',remarks:'3 strips'},
+  {id:2,date:'2025-03-05',bnpl:'BNPL-SS-002',parent:'BNPL-SS-002',slitWidths:'500,500,500',strips:3,stripWt:1900,totalWt:5700,scrap:100,operator:'Vijay P.',status:'Done',remarks:''},
+  {id:3,date:'2025-03-15',bnpl:'BNPL-AL-001',parent:'BNPL-AL-001',slitWidths:'250,250,250,250',strips:4,stripWt:500,totalWt:2000,scrap:100,operator:'Mohan S.',status:'Pending',remarks:'Scheduled'},
+];
+
+let activities = [
+  {icon:'🗂️',color:'#e8f4fd',text:'<b>BNPL-SS-005</b> added to stock — POSCO 304L 3.0mm × 1500mm',time:'Today 10:22'},
+  {icon:'✂️',color:'#fde9d4',text:'CTL Job completed for <b>BNPL-MS-002</b> — 5 sheets × 2000mm',time:'Today 09:15'},
+  {icon:'🔁',color:'#d4f0e4',text:'Slitting done for <b>BNPL-SS-002</b> — 3 strips × 500mm',time:'Yesterday 16:40'},
+  {icon:'🧪',color:'#e8d4f0',text:'MTR uploaded for <b>BNPL-SS-004</b> — POSCO 430 — PASS',time:'Yesterday 14:10'},
+  {icon:'🛒',color:'#fff3cd',text:'Customer order generated — 3 coils selected',time:'25 May 16:00'},
+];
+
+let editingCoilId = null;
+let editingCTLId = null;
+let editingSlitId = null;
+let selectedCoils = new Set();
+let filteredCoilsCache = [];
+
+// ===================== STATUS HELPERS =====================
+const STATUS_META = {
+  Available:  {cls:'status-available', dot:'#27ae60', badge:'pill green'},
+  Held:       {cls:'status-held',      dot:'#f39c12', badge:'pill orange'},
+  Blocked:    {cls:'status-blocked',   dot:'#e74c3c', badge:'pill red'},
+  Dispatched: {cls:'status-dispatched',dot:'#2980b9', badge:'pill blue'},
+};
+function statusBadge(c) {
+  const m = STATUS_META[c.status]||STATUS_META['Available'];
+  return `<span class="${m.badge}" style="white-space:nowrap;">
+    <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${m.dot};margin-right:3px;vertical-align:middle;"></span>
+    ${c.status}${c.allocatedTo?` — ${c.allocatedTo}`:''}
+  </span>`;
+}
+
+// ===================== PROFIT / INTEREST CALC =====================
+const ANNUAL_INTEREST = 12; // default 12% p.a.
+function calcProfitLoss(c) {
+  if(!c.costPrice || !c.price) return null;
+  const purchaseDate = new Date(c.date);
+  const today = new Date();
+  const daysHeld = Math.max(0, Math.round((today - purchaseDate)/(1000*60*60*24)));
+  const totalCostPerKg  = +c.costPrice;
+  const interestPerKg   = totalCostPerKg * ((+c.interestRate||ANNUAL_INTEREST)/100) * (daysHeld/365);
+  const totalCostWithInt = (totalCostPerKg + interestPerKg) * (+c.nw||0);
+  const revenue          = (+c.price) * (+c.nw||0);
+  const profit           = revenue - totalCostWithInt;
+  const margin           = totalCostWithInt>0 ? (profit/totalCostWithInt*100).toFixed(1) : 0;
+  return {daysHeld, totalCostPerKg, interestPerKg: interestPerKg.toFixed(2), totalCostWithInt: totalCostWithInt.toFixed(0), revenue: revenue.toFixed(0), profit: profit.toFixed(0), margin};
+}
+
+// ===================== NAVIGATION =====================
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  const titles = {dashboard:'Dashboard',coilmaster:'Coil Master',products:'Products',customer:'Customer Selection',mtr:'Material Test Reports',ctl:'Cut To Length',slitting:'Slitting Log',tracking:'Coil Tracking',reports:'Reports'};
+  document.getElementById('page-title').textContent = titles[id] || '';
+  if(id==='dashboard') renderDashboard();
+  if(id==='coilmaster') { renderCoilTable(); populateFilters(); }
+  if(id==='products') renderProducts();
+  if(id==='customer') { renderCustomerTable(); populateCustFilters(); }
+  if(id==='mtr') { renderMTR(); populateMTRFilters(); }
+  if(id==='ctl') renderCTL();
+  if(id==='slitting') renderSlitting();
+  if(id==='tracking') renderTracking();
+  if(id==='reports') renderReports();
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  document.getElementById('kpi-total').textContent = coils.length;
+  const totalNW = coils.reduce((s,c)=>s+(+c.nw||0),0);
+  document.getElementById('kpi-nw').textContent = (totalNW/1000).toFixed(2)+' MT';
+  document.getElementById('kpi-ctl').textContent = ctlJobs.filter(j=>j.status==='Done').length;
+  document.getElementById('kpi-slt').textContent = slitJobs.filter(j=>j.status==='Done').length;
+  document.getElementById('kpi-pmtr').textContent = coils.filter(c=>c.mtc==='No').length;
+  document.getElementById('kpi-prod').textContent = products.filter(p=>p.status==='Available').length;
+
+  // Grade chart
+  const grades = {};
+  coils.forEach(c => { const g = (c.grade1+' '+c.grade2).trim(); grades[g]=(grades[g]||0)+(+c.nw||0); });
+  const sorted = Object.entries(grades).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max = Math.max(...sorted.map(x=>x[1]));
+  const colors = ['#2980b9','#27ae60','#e67e22','#8e44ad','#e74c3c','#16a085'];
+  document.getElementById('grade-chart').innerHTML = sorted.map(([g,v],i)=>`
+    <div class="bar-wrap">
+      <div class="bar-val">${(v/1000).toFixed(1)}t</div>
+      <div class="bar" style="height:${Math.round((v/max)*100)}px;background:${colors[i%colors.length]}"></div>
+      <div class="bar-label">${g}</div>
+    </div>`).join('');
+
+  // Donut
+  const procs = {};
+  coils.forEach(c => { procs[c.process]=(procs[c.process]||0)+1; });
+  renderDonut('donut-svg','donut-legend',procs);
+
+  // Activity
+  document.getElementById('activity-list').innerHTML = activities.map(a=>`
+    <li><div class="act-icon" style="background:${a.color}">${a.icon}</div>
+    <div class="act-text">${a.text}<div class="act-time">${a.time}</div></div></li>`).join('');
+
+  // Location table
+  const locs = {};
+  coils.forEach(c => { if(!locs[c.location]) locs[c.location]={cnt:0,nw:0}; locs[c.location].cnt++; locs[c.location].nw+=(+c.nw||0); });
+  document.getElementById('loc-table').innerHTML = Object.entries(locs).map(([l,v])=>
+    `<tr><td>${l}</td><td><b>${v.cnt}</b></td><td>${(v.nw/1000).toFixed(2)} MT</td></tr>`).join('');
+}
+
+function renderDonut(svgId, legendId, data) {
+  const entries = Object.entries(data);
+  const total = entries.reduce((s,[,v])=>s+v,0);
+  const colors = ['#2980b9','#e67e22','#27ae60','#8e44ad','#e74c3c'];
+  let angle = 0, paths = '';
+  entries.forEach(([k,v],i) => {
+    const pct = v/total, sweep = pct*360;
+    const r=45, cx=60, cy=60, ir=28;
+    const a1 = (angle-90)*Math.PI/180, a2 = (angle+sweep-90)*Math.PI/180;
+    const x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+    const x2=cx+r*Math.cos(a2), y2=cy+r*Math.sin(a2);
+    const ix1=cx+ir*Math.cos(a1), iy1=cy+ir*Math.sin(a1);
+    const ix2=cx+ir*Math.cos(a2), iy2=cy+ir*Math.sin(a2);
+    const lg = sweep>180?1:0;
+    paths += `<path d="M${ix1},${iy1} L${x1},${y1} A${r},${r} 0 ${lg} 1 ${x2},${y2} L${ix2},${iy2} A${ir},${ir} 0 ${lg} 0 ${ix1},${iy1} Z" fill="${colors[i%colors.length]}" opacity="0.9"/>`;
+    angle += sweep;
+  });
+  document.getElementById(svgId).innerHTML = paths + `<text x="60" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#1e2d3d">${total}</text>`;
+  document.getElementById(legendId).innerHTML = entries.map(([k,v],i)=>`<li><div class="leg-dot" style="background:${colors[i%colors.length]}"></div>${k}: <b>${v}</b></li>`).join('');
+}
+
+// ===================== COIL TABLE =====================
+function getFilteredCoils() {
+  const fv = id => (document.getElementById(id)||{}).value||'';
+  return coils.filter(c =>
+    (!fv('f-date') || c.date.includes(fv('f-date'))) &&
+    (!fv('f-mfr') || c.mfr.toLowerCase().includes(fv('f-mfr').toLowerCase())) &&
+    (!fv('f-bnpl') || c.bnpl.toLowerCase().includes(fv('f-bnpl').toLowerCase())) &&
+    (!fv('f-loc') || c.location===fv('f-loc')) &&
+    (!fv('f-g1') || c.grade1===fv('f-g1')) &&
+    (!fv('f-g2') || c.grade2===fv('f-g2')) &&
+    (!fv('f-thick') || c.thick.includes(fv('f-thick'))) &&
+    (!fv('f-width') || c.width.includes(fv('f-width'))) &&
+    (!fv('f-finish') || c.finish===fv('f-finish')) &&
+    (!fv('f-make') || c.make===fv('f-make')) &&
+    (!fv('f-quality') || c.quality===fv('f-quality')) &&
+    (!fv('f-process') || c.process===fv('f-process')) &&
+    (!fv('f-status') || c.status===fv('f-status'))
+  );
+}
+
+function renderCoilTable() {
+  const filtered = getFilteredCoils();
+  filteredCoilsCache = filtered;
+  const showPrice = canSeePrice();
+  const tb = document.getElementById('coil-tbody');
+  tb.innerHTML = filtered.map((c,i)=>{
+    const stMeta = STATUS_META[c.status]||STATUS_META['Available'];
+    const pl = showPrice ? calcProfitLoss(c) : null;
+    const priceCell = showPrice
+      ? `<td class="price-cell">₹${(+c.price||0).toLocaleString()}</td><td class="price-cell">₹${(+c.costPrice||0).toLocaleString()}</td>`
+      : `<td class="price-locked">🔒</td><td class="price-locked">🔒</td>`;
+    const plCell = showPrice && pl
+      ? `<td style="color:${+pl.profit>=0?'#27ae60':'#e74c3c'};font-weight:700;">${+pl.profit>=0?'+':''}₹${(+pl.profit).toLocaleString()}<br><span style="font-size:10px;font-weight:400;">${pl.margin}% | ${pl.daysHeld}d</span></td>`
+      : showPrice ? `<td class="price-locked" style="font-size:11px;">No cost set</td>` : `<td class="price-locked">🔒</td>`;
+    return `<tr class="${stMeta.cls}">
+      <td>${i+1}</td>
+      <td>${c.date}</td><td>${c.mfr}</td><td><b>${c.bnpl}</b></td><td>${c.location}</td>
+      <td>${c.grade1}</td><td>${c.grade2}</td><td>${c.thick}</td><td>${c.actThick}</td>
+      <td>${c.tMin}</td><td>${c.tMax}</td><td>${c.width}</td><td>${c.actWidth}</td>
+      <td>${c.wMin}</td><td>${c.wMax}</td><td>${c.length}</td>
+      <td>${c.finish}</td><td>${c.coating||'-'}</td><td>${c.make}</td><td>${c.hsn||'-'}</td><td>${c.pcs}</td>
+      <td><b>${(+c.nw).toLocaleString()}</b></td><td>${(+c.gw).toLocaleString()}</td>
+      <td><span class="pill ${c.quality==='Prime'?'green':'orange'}">${c.quality}</span></td>
+      <td><span class="proc-${c.process==='CTL'?'ctl':c.process==='Slitting'?'slt':'raw'}">${c.process}</span></td>
+      <td><span class="pill ${c.mtc==='Yes'?'green':'red'}">${c.mtc}</span></td>
+      <td>${statusBadge(c)}</td>
+      ${priceCell}${plCell}
+      <td>${c.remarks||'-'}</td>
+      <td>
+        <button class="action-btn" title="View" onclick="viewCoil(${c.id})">👁️</button>
+        <button class="action-btn" title="Edit" onclick="openEditCoil(${c.id})">✏️</button>
+        <button class="action-btn" title="Change Status" onclick="openStatusModal(${c.id})">🏷️</button>
+        <button class="action-btn" title="Delete" onclick="deleteCoil(${c.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Update header to show/hide price columns
+  const th = document.getElementById('coil-table').querySelector('thead tr');
+  if(th) {
+    const priceThs = th.querySelectorAll('.price-th');
+    priceThs.forEach(t=>t.remove());
+    const remarksTh = [...th.children].find(t=>t.textContent==='Remarks');
+    if(remarksTh) {
+      const ph1 = document.createElement('th'); ph1.className='price-th'; ph1.textContent=showPrice?'Sell ₹/kg':'Price';
+      const ph2 = document.createElement('th'); ph2.className='price-th'; ph2.textContent=showPrice?'Cost ₹/kg':'Cost';
+      const ph3 = document.createElement('th'); ph3.className='price-th'; ph3.textContent='P/L';
+      remarksTh.before(ph1); ph1.after(ph2); ph2.after(ph3);
+    }
+  }
+
+  // Summary bar
+  const totalNW = filtered.reduce((s,c)=>s+(+c.nw||0),0);
+  const totalGW = filtered.reduce((s,c)=>s+(+c.gw||0),0);
+  const held = filtered.filter(c=>c.status==='Held').length;
+  const blocked = filtered.filter(c=>c.status==='Blocked').length;
+  let profitSummary = '';
+  if(canSeePrice()) {
+    const totalRevenue = filtered.reduce((s,c)=>s+(+c.price||0)*(+c.nw||0),0);
+    const totalCost    = filtered.reduce((s,c)=>s+(+c.costPrice||0)*(+c.nw||0),0);
+    const totalProfit  = totalRevenue - totalCost;
+    profitSummary = `<div class="sum-item"><label>Potential Revenue</label><span style="font-size:15px;">₹${(totalRevenue/100000).toFixed(2)}L</span></div>
+      <div class="sum-item"><label>Gross Profit</label><span style="font-size:15px;color:${totalProfit>=0?'#27ae60':'#e74c3c'}">${totalProfit>=0?'+':''}₹${(totalProfit/100000).toFixed(2)}L</span></div>`;
+  }
+  document.getElementById('coil-summary-bar').innerHTML = `
+    <div class="summary-panel"><h4>Showing ${filtered.length} of ${coils.length} coils
+      &nbsp;<span style="font-size:11px;font-weight:400;color:var(--muted)">🟡 Held: ${held} &nbsp; 🔴 Blocked: ${blocked}</span>
+    </h4>
+    <div class="summary-grid">
+      <div class="sum-item"><label>Coils</label><span>${filtered.length}</span></div>
+      <div class="sum-item"><label>Total NW</label><span>${(totalNW/1000).toFixed(3)} MT</span></div>
+      <div class="sum-item"><label>Total GW</label><span>${(totalGW/1000).toFixed(3)} MT</span></div>
+      <div class="sum-item"><label>Avg NW</label><span>${filtered.length?Math.round(totalNW/filtered.length):0} kg</span></div>
+      ${profitSummary}
+    </div></div>
+    <div class="legend-bar" style="border-radius:0 0 10px 10px;margin-top:-1px;">
+      <b style="font-size:11px;color:var(--muted)">Status:</b>
+      <div class="leg-item"><div class="leg-sq" style="background:#fff;border:1px solid #ccc;"></div>Available</div>
+      <div class="leg-item"><div class="leg-sq" style="background:#fff8e1;border:1px solid #f39c12;"></div>Held by Customer</div>
+      <div class="leg-item"><div class="leg-sq" style="background:#fdecea;border:1px solid #e74c3c;"></div>Blocked / Reserved</div>
+      <div class="leg-item"><div class="leg-sq" style="background:#e8f0fe;border:1px solid #2980b9;"></div>Dispatched</div>
+    </div>`;
+}
+
+// Status change modal
+function openStatusModal(id) {
+  const c = coils.find(x=>x.id===id);
+  const html = `<div style="padding:20px;">
+    <h3 style="color:var(--primary);margin-bottom:16px;">Change Status — ${c.bnpl}</h3>
+    <div style="margin-bottom:12px;"><label style="font-size:12px;font-weight:600;color:var(--primary);display:block;margin-bottom:5px;">Status</label>
+    <select id="sm-status" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:14px;">
+      ${Object.keys(STATUS_META).map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}
+    </select></div>
+    <div style="margin-bottom:16px;"><label style="font-size:12px;font-weight:600;color:var(--primary);display:block;margin-bottom:5px;">Allocated To (Customer Name)</label>
+    <input type="text" id="sm-alloc" value="${c.allocatedTo||''}" placeholder="e.g. Apex Metals Pvt Ltd" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:14px;"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn" onclick="closeModal('modal-status')">Cancel</button>
+      <button class="btn primary" onclick="saveStatus(${id})">💾 Save</button>
+    </div></div>`;
+  document.getElementById('status-modal-body').innerHTML = html;
+  openModal('modal-status');
+}
+function saveStatus(id) {
+  const c = coils.find(x=>x.id===id);
+  c.status = document.getElementById('sm-status').value;
+  c.allocatedTo = document.getElementById('sm-alloc').value;
+  closeModal('modal-status');
+  renderCoilTable();
+  showNotif(`Status updated to ${c.status}${c.allocatedTo?' — '+c.allocatedTo:''}`);
+}
+
+function filterCoils() { renderCoilTable(); }
+function clearFilters() {
+  ['f-date','f-mfr','f-bnpl','f-loc','f-g1','f-g2','f-thick','f-width','f-finish','f-make','f-quality','f-process','f-status'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  renderCoilTable();
+}
+
+function populateFilters() {
+  const unique = (key) => [...new Set(coils.map(c=>c[key]).filter(Boolean))].sort();
+  const fill = (id, key) => { const el=document.getElementById(id); if(!el) return; const cur=el.value; el.innerHTML='<option value="">'+el.options[0]?.text+'</option>'+unique(key).map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join(''); };
+  fill('f-loc','location'); fill('f-g1','grade1'); fill('f-g2','grade2');
+  fill('f-finish','finish'); fill('f-make','make'); fill('f-quality','quality'); fill('f-process','process');
+}
+
+// ===================== COIL DETAIL / ADD / EDIT =====================
+function viewCoil(id) {
+  const c = coils.find(x=>x.id===id);
+  document.getElementById('mcd-title').textContent = `Coil Detail: ${c.bnpl}`;
+  const pl = canSeePrice() ? calcProfitLoss(c) : null;
+  document.getElementById('mcd-body').innerHTML = `
+    <div class="section-title">📌 Identification</div>
+    <div class="detail-grid">
+      ${di('Date',c.date)}${di('Mfr Coil No',c.mfr)}${di('BNPL Coil No',c.bnpl)}${di('Location',c.location)}${di('Make',c.make)}${di('Quality',c.quality)}${di('HSN',c.hsn||'-')}
+    </div>
+    <div class="section-title">📐 Dimensions</div>
+    <div class="detail-grid">
+      ${di('Grade 1',c.grade1)}${di('Grade 2',c.grade2)}${di('Thickness',c.thick+' mm')}${di('Actual Thick',c.actThick+' mm')}
+      ${di('Thick Min',c.tMin+' mm')}${di('Thick Max',c.tMax+' mm')}${di('Width',c.width+' mm')}${di('Actual Width',c.actWidth+' mm')}
+      ${di('Width Min',c.wMin+' mm')}${di('Width Max',c.wMax+' mm')}${di('Length',c.length+' mm')}${di('Finish',c.finish)}
+      ${di('Coating',c.coating||'None')}${di('Pcs',c.pcs)}
+    </div>
+    <div class="section-title">⚖️ Weight & Allocation</div>
+    <div class="detail-grid">
+      ${di('Net Weight',(+c.nw).toLocaleString()+' kg')}${di('Gross Weight',(+c.gw).toLocaleString()+' kg')}${di('Process',c.process)}${di('MTC',c.mtc)}
+      ${di('Status',c.status)}${di('Allocated To',c.allocatedTo||'—')}${di('Remarks',c.remarks||'-')}
+    </div>
+    ${canSeePrice() ? `
+    <div class="section-title">💰 Pricing & Profitability</div>
+    <div class="detail-grid">
+      ${di('Selling Price','₹'+(+c.price||0).toLocaleString()+' /kg')}
+      ${di('Cost Price','₹'+(+c.costPrice||0).toLocaleString()+' /kg')}
+      ${di('Interest Rate',(c.interestRate||ANNUAL_INTEREST)+'% p.a.')}
+      ${di('Total Revenue',pl?'₹'+(+pl.revenue).toLocaleString():'N/A')}
+      ${di('Total Cost (incl. interest)',pl?'₹'+(+pl.totalCostWithInt).toLocaleString():'N/A')}
+      ${pl?`<div class="detail-item"><label>Profit / Loss</label><span style="color:${+pl.profit>=0?'#27ae60':'#e74c3c'};font-size:18px;">${+pl.profit>=0?'+':''}₹${(+pl.profit).toLocaleString()}</span></div>`:''}
+      ${pl?di('Margin',pl.margin+'%'):''}
+      ${pl?di('Days Held',pl.daysHeld+' days'):''}
+      ${pl?di('Interest Cost','₹'+pl.interestPerKg+' /kg'):''}
+    </div>` : ''}`;
+  openModal('modal-coil-detail');
+}
+function di(label,val) { return `<div class="detail-item"><label>${label}</label><span>${val}</span></div>`; }
+
+const coilFields = [
+  {key:'date',label:'Date',type:'date'},
+  {key:'mfr',label:'Mfr Coil No',type:'text'},
+  {key:'bnpl',label:'BNPL Coil No',type:'text'},
+  {key:'location',label:'Location',type:'text'},
+  {key:'grade1',label:'Grade 1',type:'text'},
+  {key:'grade2',label:'Grade 2',type:'text'},
+  {key:'thick',label:'Thickness',type:'text'},
+  {key:'actThick',label:'Actual Thick',type:'text'},
+  {key:'tMin',label:'Thick Min',type:'text'},
+  {key:'tMax',label:'Thick Max',type:'text'},
+  {key:'width',label:'Width',type:'text'},
+  {key:'actWidth',label:'Actual Width',type:'text'},
+  {key:'wMin',label:'Width Min',type:'text'},
+  {key:'wMax',label:'Width Max',type:'text'},
+  {key:'length',label:'Length',type:'text'},
+  {key:'finish',label:'Finish',type:'text'},
+  {key:'coating',label:'Coating',type:'text'},
+  {key:'make',label:'Make',type:'text'},
+  {key:'pcs',label:'Pcs',type:'number'},
+  {key:'nw',label:'Net Weight (kg)',type:'number'},
+  {key:'gw',label:'Gross Weight (kg)',type:'number'},
+  {key:'quality',label:'Quality',type:'select',opts:['Prime','2nd','Scrap']},
+  {key:'process',label:'Process',type:'select',opts:['Raw','CTL','Slitting']},
+  {key:'mtc',label:'MTC Available',type:'select',opts:['Yes','No']},
+  {key:'hsn',label:'HSN Code',type:'text'},
+  {key:'status',label:'Status',type:'select',opts:['Available','Held','Blocked','Dispatched']},
+  {key:'allocatedTo',label:'Allocated To (Customer)',type:'text'},
+  {key:'price',label:'Selling Price (₹/kg)',type:'number',priceOnly:true},
+  {key:'costPrice',label:'Cost Price (₹/kg)',type:'number',priceOnly:true},
+  {key:'interestRate',label:'Interest Rate (% p.a.)',type:'number',priceOnly:true},
+  {key:'remarks',label:'Remarks',type:'text'},
+];
+
+function openAddCoil() {
+  editingCoilId = null;
+  document.getElementById('mac-title').textContent = 'Add New Coil';
+  renderCoilForm({});
+  openModal('modal-add-coil');
+}
+function openEditCoil(id) {
+  editingCoilId = id;
+  const c = coils.find(x=>x.id===id);
+  document.getElementById('mac-title').textContent = 'Edit Coil: '+c.bnpl;
+  renderCoilForm(c);
+  openModal('modal-add-coil');
+}
+function renderCoilForm(c) {
+  document.getElementById('coil-form-grid').innerHTML = coilFields
+    .filter(f => !f.priceOnly || canEditPrice())
+    .map(f=>`
+    <div class="detail-item">
+      <label>${f.label}${f.priceOnly?'<span style="font-size:9px;background:#e8d4f0;color:#6a10a8;padding:1px 5px;border-radius:8px;margin-left:5px;">Admin</span>':''}</label>
+      ${f.type==='select'
+        ? `<select id="cf_${f.key}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;">${f.opts.map(o=>`<option ${c[f.key]===o?'selected':''}>${o}</option>`).join('')}</select>`
+        : `<input type="${f.type}" id="cf_${f.key}" value="${c[f.key]||''}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;">`
+      }
+    </div>`).join('');
+}
+function saveCoil() {
+  const obj = {};
+  coilFields.filter(f=>!f.priceOnly||canEditPrice()).forEach(f => {
+    const el = document.getElementById('cf_'+f.key);
+    if(el) obj[f.key] = el.value;
+  });
+  obj.pcs = +obj.pcs||1; obj.nw = +obj.nw||0; obj.gw = +obj.gw||0;
+  if(canEditPrice()) { obj.price=+obj.price||0; obj.costPrice=+obj.costPrice||0; obj.interestRate=+obj.interestRate||ANNUAL_INTEREST; }
+  if(editingCoilId) {
+    const idx = coils.findIndex(c=>c.id===editingCoilId);
+    coils[idx] = {...coils[idx],...obj};
+    showNotif('Coil updated successfully!');
+  } else {
+    obj.id = Date.now();
+    coils.push(obj);
+    showNotif('Coil added successfully!');
+  }
+  closeModal('modal-add-coil');
+  renderCoilTable(); populateFilters();
+}
+function deleteCoil(id) {
+  if(!confirm('Delete this coil?')) return;
+  coils = coils.filter(c=>c.id!==id);
+  renderCoilTable(); populateFilters();
+  showNotif('Coil deleted.');
+}
+
+// ===================== CUSTOMER SELECTION =====================
+function renderCustomerTable() {
+  const filtered = getCustFiltered();
+  document.getElementById('cust-tbody').innerHTML = filtered.map(c=>{
+    const stMeta = STATUS_META[c.status]||STATUS_META['Available'];
+    const isUnavailable = c.status==='Blocked'||c.status==='Dispatched';
+    return `<tr class="${selectedCoils.has(c.id)?'selected-row':stMeta.cls}" style="${isUnavailable?'opacity:.6;':''}">
+      <td><input type="checkbox" ${selectedCoils.has(c.id)?'checked':''} ${isUnavailable?'disabled title="Not available"':''} onchange="toggleCoil(${c.id},this)"></td>
+      <td><b>${c.bnpl}</b></td><td>${c.mfr}</td><td>${c.grade1}</td><td>${c.grade2}</td>
+      <td>${c.thick} mm</td><td>${c.width} mm</td><td>${c.length} mm</td><td>${c.finish}</td><td>${c.make}</td>
+      <td>${c.hsn||'-'}</td><td><b>${(+c.nw).toLocaleString()}</b></td><td>${(+c.gw).toLocaleString()}</td>
+      <td>${c.location}</td>
+      <td><span class="pill ${c.quality==='Prime'?'green':'orange'}">${c.quality}</span></td>
+      <td><span class="pill ${c.mtc==='Yes'?'green':'red'}">${c.mtc}</span></td>
+      <td>${statusBadge(c)}</td>
+    </tr>`;
+  }).join('');
+  updateSelectionSummary();
+}
+function getCustFiltered() {
+  const fv = id => (document.getElementById(id)||{}).value||'';
+  return coils.filter(c=>
+    (!fv('cf-mfr')||c.mfr.toLowerCase().includes(fv('cf-mfr').toLowerCase())) &&
+    (!fv('cf-bnpl')||c.bnpl.toLowerCase().includes(fv('cf-bnpl').toLowerCase())) &&
+    (!fv('cf-g1')||c.grade1===fv('cf-g1')) &&
+    (!fv('cf-g2')||c.grade2===fv('cf-g2')) &&
+    (!fv('cf-thick')||c.thick.includes(fv('cf-thick'))) &&
+    (!fv('cf-width')||c.width.includes(fv('cf-width'))) &&
+    (!fv('cf-finish')||c.finish===fv('cf-finish')) &&
+    (!fv('cf-make')||c.make===fv('cf-make')) &&
+    (!fv('cf-loc')||c.location===fv('cf-loc'))
+  );
+}
+function populateCustFilters() {
+  const unique = key => [...new Set(coils.map(c=>c[key]).filter(Boolean))].sort();
+  const fill = (id,key) => { const el=document.getElementById(id); if(!el) return; el.innerHTML='<option value="">'+el.options[0]?.text+'</option>'+unique(key).map(v=>`<option>${v}</option>`).join(''); };
+  fill('cf-g1','grade1');fill('cf-g2','grade2');fill('cf-finish','finish');fill('cf-make','make');fill('cf-loc','location');
+}
+function filterCustomer() { renderCustomerTable(); }
+function clearCustomerFilters() {
+  ['cf-mfr','cf-bnpl','cf-g1','cf-g2','cf-thick','cf-width','cf-finish','cf-make','cf-loc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  renderCustomerTable();
+}
+function toggleCoil(id, cb) { if(cb.checked) selectedCoils.add(id); else selectedCoils.delete(id); updateSelectionSummary(); renderCustomerTable(); }
+function toggleSelectAll(cb) {
+  getCustFiltered().forEach(c=>{ if(cb.checked) selectedCoils.add(c.id); else selectedCoils.delete(c.id); });
+  renderCustomerTable();
+}
+function clearSelection() { selectedCoils.clear(); renderCustomerTable(); }
+function updateSelectionSummary() {
+  const sel = coils.filter(c=>selectedCoils.has(c.id));
+  document.getElementById('sel-count').textContent = sel.length;
+  const panel = document.getElementById('cust-summary');
+  if(sel.length>0) {
+    panel.style.display='block';
+    document.getElementById('sum-coils').textContent = sel.length;
+    document.getElementById('sum-pcs').textContent = sel.reduce((s,c)=>s+(+c.pcs||0),0);
+    const nw = sel.reduce((s,c)=>s+(+c.nw||0),0);
+    const gw = sel.reduce((s,c)=>s+(+c.gw||0),0);
+    document.getElementById('sum-nw').textContent = nw.toLocaleString()+' kg';
+    document.getElementById('sum-gw').textContent = gw.toLocaleString()+' kg';
+  } else { panel.style.display='none'; }
+}
+function generateOrder() {
+  const sel = coils.filter(c=>selectedCoils.has(c.id));
+  if(!sel.length) { alert('Please select at least one coil.'); return; }
+  const nw = sel.reduce((s,c)=>s+(+c.nw||0),0);
+  const gw = sel.reduce((s,c)=>s+(+c.gw||0),0);
+  document.getElementById('order-body').innerHTML = `
+    <div style="background:#f0f4f8;padding:16px;border-radius:8px;margin-bottom:16px;">
+      <div style="font-size:16px;font-weight:700;color:var(--primary);margin-bottom:4px;">BALAJI NIRYAAT PVT LTD</div>
+      <div style="font-size:12px;color:var(--muted);">Customer Order — Generated: ${new Date().toLocaleString()}</div>
+    </div>
+    <table class="mtr-table" style="margin-bottom:16px;">
+      <thead><tr><th>#</th><th>BNPL Coil No</th><th>Mfr Coil No</th><th>Grade</th><th>HSN</th><th>Thick</th><th>Width</th><th>Length</th><th>Finish</th><th>Make</th><th>NW (kg)</th><th>GW (kg)</th><th>MTC</th></tr></thead>
+      <tbody>${sel.map((c,i)=>`<tr><td>${i+1}</td><td><b>${c.bnpl}</b></td><td>${c.mfr}</td><td>${c.grade1} ${c.grade2}</td><td>${c.hsn||'-'}</td><td>${c.thick}</td><td>${c.width}</td><td>${c.length}</td><td>${c.finish}</td><td>${c.make}</td><td>${(+c.nw).toLocaleString()}</td><td>${(+c.gw).toLocaleString()}</td><td>${c.mtc}</td></tr>`).join('')}</tbody>
+    </table>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;background:#f0f9f4;padding:14px;border-radius:8px;">
+      <div><div style="font-size:10px;color:#3a7a55;text-transform:uppercase;">Total Coils</div><div style="font-size:20px;font-weight:700;color:#1a5a35;">${sel.length}</div></div>
+      <div><div style="font-size:10px;color:#3a7a55;text-transform:uppercase;">Total Pcs</div><div style="font-size:20px;font-weight:700;color:#1a5a35;">${sel.reduce((s,c)=>s+(+c.pcs||0),0)}</div></div>
+      <div><div style="font-size:10px;color:#3a7a55;text-transform:uppercase;">Net Weight</div><div style="font-size:20px;font-weight:700;color:#1a5a35;">${nw.toLocaleString()} kg</div></div>
+      <div><div style="font-size:10px;color:#3a7a55;text-transform:uppercase;">Gross Weight</div><div style="font-size:20px;font-weight:700;color:#1a5a35;">${gw.toLocaleString()} kg</div></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn primary" onclick="printOrder()">🖨️ Print Order</button>
+      <button class="btn success" onclick="closeModal('modal-order')">✓ Done</button>
+    </div>`;
+  openModal('modal-order');
+}
+function printOrder() { window.print(); }
+
+// ===================== MTR =====================
+function renderMTR() {
+  const fv = id => (document.getElementById(id)||{}).value||'';
+  const data = mtrData.filter(m=>
+    (!fv('mf-bnpl')||m.bnpl.toLowerCase().includes(fv('mf-bnpl').toLowerCase())) &&
+    (!fv('mf-heat')||m.heatNo.toLowerCase().includes(fv('mf-heat').toLowerCase())) &&
+    (!fv('mf-grade')||m.grade===fv('mf-grade')) &&
+    (!fv('mf-result')||m.result===fv('mf-result'))
+  );
+  document.getElementById('mtr-tbody').innerHTML = data.map((m,i)=>`<tr>
+    <td>${i+1}</td><td><b>${m.bnpl}</b></td><td>${m.mfr}</td><td>${m.heatNo}</td><td>${m.grade}</td>
+    <td>${m.thick}</td><td>${m.width}</td><td>${m.make}</td>
+    <td>${m.c}</td><td>${m.si}</td><td>${m.mn}</td><td>${m.p}</td><td>${m.s}</td><td>${m.cr}</td><td>${m.ni}</td><td>${m.mo}</td>
+    <td>${m.ys}</td><td>${m.uts}</td><td>${m.elong}</td><td>${m.hrb}</td>
+    <td><span class="pill ${m.result==='PASS'?'green':'red'}">${m.result}</span></td>
+    <td>
+      <button class="action-btn" onclick="viewMTR(${m.id})">👁️</button>
+      <button class="action-btn" onclick="deleteMTR(${m.id})">🗑️</button>
+    </td>
+  </tr>`).join('');
+}
+function filterMTR() { renderMTR(); }
+function populateMTRFilters() {
+  const grades = [...new Set(mtrData.map(m=>m.grade))].sort();
+  const el = document.getElementById('mf-grade'); if(!el) return;
+  el.innerHTML = '<option value="">Grade</option>' + grades.map(g=>`<option>${g}</option>`).join('');
+}
+function viewMTR(id) {
+  const m = mtrData.find(x=>x.id===id);
+  document.getElementById('mmt-title').textContent = `MTR — ${m.bnpl}`;
+  document.getElementById('mmt-body').innerHTML = `
+    <div class="mtr-header">
+      ${di('BNPL Coil No',m.bnpl)}${di('Mfr Coil No',m.mfr)}${di('Heat No',m.heatNo)}
+      ${di('Grade',m.grade)}${di('Thickness',m.thick+' mm')}${di('Width',m.width+' mm')}${di('Make',m.make)}
+    </div>
+    <div class="section-title">⚗️ Chemical Composition (%)</div>
+    <table class="mtr-table">
+      <thead><tr><th>C</th><th>Si</th><th>Mn</th><th>P</th><th>S</th><th>Cr</th><th>Ni</th><th>Mo</th></tr></thead>
+      <tbody><tr><td>${m.c}</td><td>${m.si}</td><td>${m.mn}</td><td>${m.p}</td><td>${m.s}</td><td>${m.cr}</td><td>${m.ni}</td><td>${m.mo}</td></tr></tbody>
+    </table>
+    <div class="section-title">🔩 Mechanical Properties</div>
+    <table class="mtr-table">
+      <thead><tr><th>Yield Strength (MPa)</th><th>UTS (MPa)</th><th>Elongation (%)</th><th>Hardness (HRB)</th><th>Overall Result</th></tr></thead>
+      <tbody><tr><td>${m.ys}</td><td>${m.uts}</td><td>${m.elong}</td><td>${m.hrb}</td><td class="${m.result==='PASS'?'pass':'fail'}">${m.result}</td></tr></tbody>
+    </table>`;
+  openModal('modal-mtr-detail');
+}
+function openAddMTR() { showNotif('MTR form coming in next update. Use Import Excel for bulk MTR data.'); }
+function deleteMTR(id) { if(!confirm('Delete MTR?')) return; mtrData=mtrData.filter(m=>m.id!==id); renderMTR(); showNotif('MTR deleted.'); }
+
+// ===================== CTL =====================
+function renderCTL() {
+  const fv = id => (document.getElementById(id)||{}).value||'';
+  const data = ctlJobs.filter(j=>
+    (!fv('ctlf-bnpl')||j.bnpl.toLowerCase().includes(fv('ctlf-bnpl').toLowerCase())) &&
+    (!fv('ctlf-date')||j.date.includes(fv('ctlf-date'))) &&
+    (!fv('ctlf-status')||j.status===fv('ctlf-status'))
+  );
+  document.getElementById('ctl-tbody').innerHTML = data.map((j,i)=>`<tr>
+    <td>${i+1}</td><td>${j.date}</td><td><b>${j.bnpl}</b></td><td>${j.parent}</td>
+    <td>${j.cutLength}</td><td>${j.sheets}</td><td>${j.sheetWt.toLocaleString()}</td><td>${j.totalWt.toLocaleString()}</td><td>${j.scrap}</td>
+    <td>${j.operator}</td>
+    <td><span class="pill ${j.status==='Done'?'green':j.status==='In Progress'?'blue':'grey'}">${j.status}</span></td>
+    <td>${j.remarks||'-'}</td>
+    <td><button class="action-btn" onclick="deleteCTL(${j.id})">🗑️</button></td>
+  </tr>`).join('');
+}
+function filterCTL() { renderCTL(); }
+function openAddCTL() {
+  const bnpls = coils.map(c=>c.bnpl);
+  document.getElementById('ctl-form-grid').innerHTML = `
+    <div class="detail-item"><label>Job Date</label><input type="date" id="ctl_date" value="${new Date().toISOString().slice(0,10)}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>BNPL Coil No</label><select id="ctl_bnpl" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"><option value="">Select…</option>${bnpls.map(b=>`<option>${b}</option>`).join('')}</select></div>
+    <div class="detail-item"><label>Cut Length (mm)</label><input type="number" id="ctl_cutlen" placeholder="e.g. 2000" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>No. of Sheets</label><input type="number" id="ctl_sheets" placeholder="e.g. 5" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>Sheet Weight (kg)</label><input type="number" id="ctl_sheetwt" placeholder="e.g. 1000" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>Scrap (kg)</label><input type="number" id="ctl_scrap" value="0" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>Operator</label><input type="text" id="ctl_op" placeholder="Name" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>Status</label><select id="ctl_status" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"><option>Pending</option><option>In Progress</option><option>Done</option></select></div>
+    <div class="detail-item" style="grid-column:1/-1;"><label>Remarks</label><input type="text" id="ctl_rem" placeholder="Optional" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>`;
+  openModal('modal-add-ctl');
+}
+function saveCTL() {
+  const bnpl = document.getElementById('ctl_bnpl').value;
+  const sheets = +document.getElementById('ctl_sheets').value||0;
+  const sheetwt = +document.getElementById('ctl_sheetwt').value||0;
+  if(!bnpl) { alert('Select a coil!'); return; }
+  ctlJobs.push({
+    id:Date.now(), date:document.getElementById('ctl_date').value,
+    bnpl, parent:bnpl, cutLength:+document.getElementById('ctl_cutlen').value||0,
+    sheets, sheetWt:sheetwt, totalWt:sheets*sheetwt,
+    scrap:+document.getElementById('ctl_scrap').value||0,
+    operator:document.getElementById('ctl_op').value,
+    status:document.getElementById('ctl_status').value,
+    remarks:document.getElementById('ctl_rem').value
+  });
+  closeModal('modal-add-ctl'); renderCTL(); showNotif('CTL Job saved!');
+}
+function deleteCTL(id) { if(!confirm('Delete CTL job?')) return; ctlJobs=ctlJobs.filter(j=>j.id!==id); renderCTL(); }
+
+// ===================== SLITTING =====================
+function renderSlitting() {
+  const fv = id => (document.getElementById(id)||{}).value||'';
+  const data = slitJobs.filter(j=>
+    (!fv('sltf-bnpl')||j.bnpl.toLowerCase().includes(fv('sltf-bnpl').toLowerCase())) &&
+    (!fv('sltf-date')||j.date.includes(fv('sltf-date'))) &&
+    (!fv('sltf-status')||j.status===fv('sltf-status'))
+  );
+  document.getElementById('slt-tbody').innerHTML = data.map((j,i)=>`<tr>
+    <td>${i+1}</td><td>${j.date}</td><td><b>${j.bnpl}</b></td><td>${j.parent}</td>
+    <td>${j.slitWidths}</td><td>${j.strips}</td><td>${j.stripWt.toLocaleString()}</td><td>${j.totalWt.toLocaleString()}</td><td>${j.scrap}</td>
+    <td>${j.operator}</td>
+    <td><span class="pill ${j.status==='Done'?'green':j.status==='In Progress'?'blue':'grey'}">${j.status}</span></td>
+    <td>${j.remarks||'-'}</td>
+    <td><button class="action-btn" onclick="deleteSlt(${j.id})">🗑️</button></td>
+  </tr>`).join('');
+}
+function filterSlitting() { renderSlitting(); }
+function openAddSlitting() {
+  const bnpls = coils.map(c=>c.bnpl);
+  document.getElementById('slt-form-grid').innerHTML = `
+    <div class="detail-item"><label>Job Date</label><input type="date" id="slt_date" value="${new Date().toISOString().slice(0,10)}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>BNPL Coil No</label><select id="slt_bnpl" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"><option value="">Select…</option>${bnpls.map(b=>`<option>${b}</option>`).join('')}</select></div>
+    <div class="detail-item"><label>Slit Widths (mm, comma sep)</label><input type="text" id="slt_widths" placeholder="e.g. 400,400,450" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>No. of Strips</label><input type="number" id="slt_strips" placeholder="e.g. 3" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>Strip Weight (kg)</label><input type="number" id="slt_stripwt" placeholder="e.g. 800" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>Scrap (kg)</label><input type="number" id="slt_scrap" value="0" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>Operator</label><input type="text" id="slt_op" placeholder="Name" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>
+    <div class="detail-item"><label>Status</label><select id="slt_status" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"><option>Pending</option><option>In Progress</option><option>Done</option></select></div>
+    <div class="detail-item" style="grid-column:1/-1;"><label>Remarks</label><input type="text" id="slt_rem" placeholder="Optional" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"></div>`;
+  openModal('modal-add-slt');
+}
+function saveSlitting() {
+  const bnpl = document.getElementById('slt_bnpl').value;
+  const strips = +document.getElementById('slt_strips').value||0;
+  const stripwt = +document.getElementById('slt_stripwt').value||0;
+  if(!bnpl) { alert('Select a coil!'); return; }
+  slitJobs.push({
+    id:Date.now(), date:document.getElementById('slt_date').value,
+    bnpl, parent:bnpl, slitWidths:document.getElementById('slt_widths').value,
+    strips, stripWt:stripwt, totalWt:strips*stripwt,
+    scrap:+document.getElementById('slt_scrap').value||0,
+    operator:document.getElementById('slt_op').value,
+    status:document.getElementById('slt_status').value,
+    remarks:document.getElementById('slt_rem').value
+  });
+  closeModal('modal-add-slt'); renderSlitting(); showNotif('Slitting job saved!');
+}
+function deleteSlt(id) { if(!confirm('Delete slitting job?')) return; slitJobs=slitJobs.filter(j=>j.id!==id); renderSlitting(); }
+
+// ===================== TRACKING =====================
+function renderTracking() {
+  const q = (document.getElementById('track-search').value||'').toLowerCase();
+  const relevantCoils = coils.filter(c => !q || c.bnpl.toLowerCase().includes(q) || c.mfr.toLowerCase().includes(q));
+  const html = relevantCoils.map(c => {
+    const ctls = ctlJobs.filter(j=>j.bnpl===c.bnpl);
+    const slts = slitJobs.filter(j=>j.bnpl===c.bnpl);
+    const mtr = mtrData.find(m=>m.bnpl===c.bnpl);
+    return `<div class="track-card">
+      <h4>📦 ${c.bnpl} &nbsp;<span style="font-weight:400;font-size:12px;color:var(--muted)">${c.grade1} ${c.grade2} | ${c.thick}×${c.width}mm | ${c.make}</span></h4>
+      <div class="track-flow">
+        <div class="track-node"><div class="tn-label">Parent Coil</div><div class="tn-val">${c.bnpl}</div><div style="font-size:11px;color:var(--muted);">${c.nw} kg NW</div></div>
+        ${mtr?`<div class="track-arrow">→</div><div class="track-node" style="background:#e8d4f0;border-color:#c0a0d0;"><div class="tn-label">MTR</div><div class="tn-val" style="color:#6a10a8;">${mtr.result}</div><div style="font-size:11px;color:#888;">Heat: ${mtr.heatNo}</div></div>`:'<div class="track-arrow">→</div><div class="track-node" style="background:#fdd4d4;border-color:#f0a0a0;"><div class="tn-label">MTR</div><div class="tn-val" style="color:#a81010;">Pending</div></div>'}
+        ${ctls.length?`<div class="track-arrow">→</div><div class="track-node" style="background:#d4e9f7;border-color:#a0c0e0;"><div class="tn-label">CTL Jobs</div><div class="tn-val" style="color:#1a5a8a;">${ctls.length} job${ctls.length>1?'s':''}</div></div>`:''}
+        ${slts.length?`<div class="track-arrow">→</div><div class="track-node" style="background:#fde9d4;border-color:#f0c0a0;"><div class="tn-label">Slitting Jobs</div><div class="tn-val" style="color:#a85a10;">${slts.length} job${slts.length>1?'s':''}</div></div>`:''}
+      </div>
+      ${ctls.length?`<div style="margin-top:10px;"><div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">✂️ Cut To Length</div><div class="track-children">${ctls.map(j=>`<div class="child-node"><div class="cn-label">${j.date} — ${j.status}</div><div class="cn-val">${j.sheets} sheets × ${j.cutLength}mm</div><div style="font-size:11px;">${j.totalWt.toLocaleString()} kg | Scrap: ${j.scrap} kg</div></div>`).join('')}</div></div>`:''}
+      ${slts.length?`<div style="margin-top:10px;"><div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">🔁 Slitting</div><div class="track-children">${slts.map(j=>`<div class="child-node" style="background:#fde9d4;border-color:#f0c0a0;"><div class="cn-label">${j.date} — ${j.status}</div><div class="cn-val" style="color:#a85a10;">${j.strips} strips | ${j.slitWidths}mm</div><div style="font-size:11px;">${j.totalWt.toLocaleString()} kg | Scrap: ${j.scrap} kg</div></div>`).join('')}</div></div>`:''}
+    </div>`;
+  }).join('');
+  document.getElementById('tracking-cards').innerHTML = html || '<div style="text-align:center;padding:40px;color:var(--muted);">No coils found</div>';
+}
+
+// ===================== REPORTS =====================
+function renderReports() {
+  // KPIs
+  const totalNW = coils.reduce((s,c)=>s+(+c.nw||0),0);
+  const totalGW = coils.reduce((s,c)=>s+(+c.gw||0),0);
+  document.getElementById('rep-kpis').innerHTML = `
+    <div class="kpi blue"><label>Total Coils</label><div class="val">${coils.length}</div></div>
+    <div class="kpi green"><label>Total NW</label><div class="val">${(totalNW/1000).toFixed(3)} MT</div></div>
+    <div class="kpi orange"><label>Total GW</label><div class="val">${(totalGW/1000).toFixed(3)} MT</div></div>
+    <div class="kpi"><label>MTR Available</label><div class="val">${coils.filter(c=>c.mtc==='Yes').length}</div></div>`;
+
+  // Full stock
+  document.getElementById('rep-stock-tbody').innerHTML = coils.map(c=>`<tr>
+    <td><b>${c.bnpl}</b></td><td>${c.mfr}</td><td>${c.grade1}</td><td>${c.grade2}</td>
+    <td>${c.thick}</td><td>${c.width}</td><td>${c.finish}</td><td>${c.make}</td>
+    <td>${(+c.nw).toLocaleString()}</td><td>${(+c.gw).toLocaleString()}</td><td>${c.location}</td>
+    <td>${c.process}</td><td><span class="pill ${c.quality==='Prime'?'green':'orange'}">${c.quality}</span></td>
+  </tr>`).join('');
+
+  // Grade-wise
+  const grades = {};
+  coils.forEach(c => { const k=c.grade1+'|'+c.grade2; if(!grades[k]) grades[k]={g1:c.grade1,g2:c.grade2,cnt:0,nw:0,gw:0}; grades[k].cnt++; grades[k].nw+=(+c.nw||0); grades[k].gw+=(+c.gw||0); });
+  document.getElementById('rep-grade-tbody').innerHTML = Object.values(grades).map(g=>`<tr><td>${g.g1}</td><td>${g.g2}</td><td>${g.cnt}</td><td>${g.nw.toLocaleString()}</td><td>${g.gw.toLocaleString()}</td></tr>`).join('');
+
+  // Location-wise
+  const locs = {};
+  coils.forEach(c => { if(!locs[c.location]) locs[c.location]={cnt:0,nw:0,gw:0}; locs[c.location].cnt++; locs[c.location].nw+=(+c.nw||0); locs[c.location].gw+=(+c.gw||0); });
+  document.getElementById('rep-loc-tbody').innerHTML = Object.entries(locs).map(([l,v])=>`<tr><td>${l}</td><td>${v.cnt}</td><td>${v.nw.toLocaleString()}</td><td>${v.gw.toLocaleString()}</td></tr>`).join('');
+
+  // Process-wise
+  const procs = {};
+  coils.forEach(c => { if(!procs[c.process]) procs[c.process]={cnt:0,nw:0}; procs[c.process].cnt++; procs[c.process].nw+=(+c.nw||0); });
+  document.getElementById('rep-proc-tbody').innerHTML = Object.entries(procs).map(([p,v])=>`<tr><td>${p}</td><td>${v.cnt}</td><td>${v.nw.toLocaleString()}</td></tr>`).join('');
+
+  // Scrap report
+  const scrapRows = [];
+  ctlJobs.forEach(j=>{
+    const c = coils.find(x=>x.bnpl===j.bnpl)||{grade1:'',grade2:''};
+    scrapRows.push({bnpl:j.bnpl,grade:`${c.grade1} ${c.grade2}`,op:'CTL',date:j.date,input:j.totalWt+(+j.scrap||0),output:j.totalWt,scrap:+j.scrap||0,operator:j.operator,status:j.status});
+  });
+  slitJobs.forEach(j=>{
+    const c = coils.find(x=>x.bnpl===j.bnpl)||{grade1:'',grade2:''};
+    scrapRows.push({bnpl:j.bnpl,grade:`${c.grade1} ${c.grade2}`,op:'Slitting',date:j.date,input:j.totalWt+(+j.scrap||0),output:j.totalWt,scrap:+j.scrap||0,operator:j.operator,status:j.status});
+  });
+  const totalScrap = scrapRows.reduce((s,r)=>s+r.scrap,0);
+  document.getElementById('scrap-kpis').innerHTML = `
+    <div class="kpi orange"><label>Total Scrap (all jobs)</label><div class="val">${totalScrap.toLocaleString()} kg</div><div class="sub">${(totalScrap/1000).toFixed(3)} MT</div></div>
+    <div class="kpi blue"><label>CTL Scrap</label><div class="val">${ctlJobs.reduce((s,j)=>s+(+j.scrap||0),0).toLocaleString()} kg</div></div>
+    <div class="kpi"><label>Slitting Scrap</label><div class="val">${slitJobs.reduce((s,j)=>s+(+j.scrap||0),0).toLocaleString()} kg</div></div>
+    <div class="kpi red"><label>Avg Scrap/Job</label><div class="val">${scrapRows.length?Math.round(totalScrap/scrapRows.length):0} kg</div></div>`;
+  document.getElementById('rep-scrap-tbody').innerHTML = scrapRows.map(r=>`<tr>
+    <td><b>${r.bnpl}</b></td><td>${r.grade}</td>
+    <td><span class="${r.op==='CTL'?'proc-ctl':'proc-slt'}">${r.op}</span></td>
+    <td>${r.date}</td><td>${r.input.toLocaleString()}</td><td>${r.output.toLocaleString()}</td>
+    <td><b style="color:var(--danger)">${r.scrap.toLocaleString()}</b></td>
+    <td>${r.input>0?(r.scrap/r.input*100).toFixed(1)+'%':'—'}</td>
+    <td>${r.operator}</td>
+    <td><span class="pill ${r.status==='Done'?'green':r.status==='In Progress'?'blue':'grey'}">${r.status}</span></td>
+  </tr>`).join('');
+
+  // Profit/Loss tab (admin/manager/accounts only)
+  const profitTab = document.getElementById('tab-profit');
+  if(canSeePrice()) {
+    profitTab.style.display='';
+    let totRev=0,totCost=0,totProfit=0;
+    const plRows = coils.map(c=>{
+      const pl = calcProfitLoss(c);
+      if(pl) { totRev+=(+pl.revenue); totCost+=(+pl.totalCostWithInt); totProfit+=(+pl.profit); }
+      return {c,pl};
+    });
+    document.getElementById('profit-kpis').innerHTML = `
+      <div class="kpi green"><label>Total Revenue (potential)</label><div class="val">₹${(totRev/100000).toFixed(2)}L</div></div>
+      <div class="kpi blue"><label>Total Cost (incl. interest)</label><div class="val">₹${(totCost/100000).toFixed(2)}L</div></div>
+      <div class="kpi ${totProfit>=0?'green':'red'}"><label>Net Profit / Loss</label><div class="val">${totProfit>=0?'+':''}₹${(totProfit/100000).toFixed(2)}L</div></div>
+      <div class="kpi orange"><label>Overall Margin</label><div class="val">${totCost>0?(totProfit/totCost*100).toFixed(1)+'%':'—'}</div></div>`;
+    document.getElementById('rep-profit-tbody').innerHTML = plRows.map(({c,pl})=>`<tr>
+      <td><b>${c.bnpl}</b></td><td>${c.grade1} ${c.grade2}</td><td>${c.thick}×${c.width}</td>
+      <td>${(+c.nw).toLocaleString()}</td>
+      <td>₹${(+c.costPrice||0).toLocaleString()}</td><td>₹${(+c.price||0).toLocaleString()}</td>
+      <td>${pl?'₹'+pl.interestPerKg:'—'}</td><td>${pl?pl.daysHeld+'d':'—'}</td>
+      <td>${pl?'₹'+(+pl.totalCostWithInt).toLocaleString():'—'}</td>
+      <td>${pl?'₹'+(+pl.revenue).toLocaleString():'—'}</td>
+      <td style="font-weight:700;color:${pl&&+pl.profit>=0?'#27ae60':'#e74c3c'}">${pl?(+pl.profit>=0?'+':'')+'₹'+(+pl.profit).toLocaleString():'—'}</td>
+      <td>${pl?pl.margin+'%':'—'}</td>
+      <td>${statusBadge(c)}</td>
+    </tr>`).join('');
+  } else { if(profitTab) profitTab.style.display='none'; }
+
+  // Products report
+  const byType = {};
+  products.forEach(p=>{
+    if(!byType[p.type]) byType[p.type]={cnt:0,pcs:0,nw:0,available:0,held:0,blocked:0,dispatched:0};
+    byType[p.type].cnt++; byType[p.type].pcs+=(+p.pcs||0); byType[p.type].nw+=(+p.nw||0);
+    if(p.status==='Available') byType[p.type].available++;
+    else if(p.status==='Held') byType[p.type].held++;
+    else if(p.status==='Blocked') byType[p.type].blocked++;
+    else if(p.status==='Dispatched') byType[p.type].dispatched++;
+  });
+  document.getElementById('rep-prod-tbody').innerHTML = Object.entries(byType)
+    .sort((a,b)=>b[1].nw-a[1].nw)
+    .map(([t,v])=>`<tr>
+      <td><b>${PRODUCT_TYPE_ICONS[t]||'📦'} ${t}</b></td>
+      <td>${v.cnt}</td><td>${v.pcs.toLocaleString()}</td><td>${v.nw.toLocaleString()}</td>
+      <td style="color:#27ae60;font-weight:600;">${v.available}</td>
+      <td style="color:#f39c12;font-weight:600;">${v.held}</td>
+      <td style="color:#e74c3c;font-weight:600;">${v.blocked}</td>
+      <td style="color:#2980b9;font-weight:600;">${v.dispatched}</td>
+    </tr>`).join('');
+  document.getElementById('rep-prod-all-tbody').innerHTML = products.map(p=>`<tr class="${(STATUS_META[p.status]||STATUS_META.Available).cls}">
+    <td><b>${p.prodNo}</b></td><td>${PRODUCT_TYPE_ICONS[p.type]||'📦'} ${p.type}</td>
+    <td>${p.grade1} ${p.grade2}</td><td>${p.size}</td><td>${p.finish}</td><td>${p.make}</td>
+    <td>${p.hsn||'—'}</td><td>${p.pcs}</td><td>${(+p.nw).toLocaleString()}</td>
+    <td>${p.sourceCoil||'—'}</td><td>${statusBadge(p)}</td>
+  </tr>`).join('');
+
+  // Finish-wise
+  const fins = {};
+  coils.forEach(c => {
+    const f = c.finish||'Unknown';
+    if(!fins[f]) fins[f]={cnt:0,nw:0,gw:0,grades:new Set()};
+    fins[f].cnt++; fins[f].nw+=(+c.nw||0); fins[f].gw+=(+c.gw||0);
+    fins[f].grades.add((c.grade1+' '+c.grade2).trim());
+  });
+  document.getElementById('rep-finish-tbody').innerHTML = Object.entries(fins)
+    .sort((a,b)=>b[1].nw-a[1].nw)
+    .map(([f,v])=>`<tr>
+      <td><b>${f}</b></td><td>${v.cnt}</td>
+      <td>${v.nw.toLocaleString()}</td><td>${v.gw.toLocaleString()}</td>
+      <td>${v.cnt?Math.round(v.nw/v.cnt).toLocaleString():0}</td>
+      <td style="font-size:11px;color:var(--muted)">${[...v.grades].join(', ')}</td>
+    </tr>`).join('');
+
+  // Finish detail breakdown (bar chart)
+  const finEntries = Object.entries(fins).sort((a,b)=>b[1].nw-a[1].nw);
+  const maxNW = Math.max(...finEntries.map(([,v])=>v.nw));
+  const colors2 = ['#2980b9','#27ae60','#e67e22','#8e44ad','#e74c3c','#16a085','#f39c12'];
+  document.getElementById('rep-finish-detail').innerHTML = `
+    <div class="table-wrap"><div class="table-toolbar"><h3>Finish-wise Weight Distribution</h3></div>
+    <div style="padding:20px;">
+      <div style="display:flex;align-items:flex-end;gap:12px;height:140px;">
+        ${finEntries.map(([f,v],i)=>`
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="font-size:11px;font-weight:700;color:var(--primary)">${(v.nw/1000).toFixed(2)}t</div>
+            <div style="width:100%;background:${colors2[i%colors2.length]};border-radius:4px 4px 0 0;height:${Math.round((v.nw/maxNW)*110)}px;"></div>
+            <div style="font-size:11px;color:var(--muted);text-align:center;">${f}</div>
+            <div style="font-size:10px;color:var(--muted)">${v.cnt} coil${v.cnt>1?'s':''}</div>
+          </div>`).join('')}
+      </div>
+    </div></div>`;
+}
+
+function exportFinishReport() {
+  const fins = {};
+  coils.forEach(c => {
+    const f = c.finish||'Unknown';
+    if(!fins[f]) fins[f]={cnt:0,nw:0,gw:0,grades:new Set()};
+    fins[f].cnt++; fins[f].nw+=(+c.nw||0); fins[f].gw+=(+c.gw||0);
+    fins[f].grades.add((c.grade1+' '+c.grade2).trim());
+  });
+  const wb = XLSX.utils.book_new();
+  const headers = ['Finish','Coils','Total NW (kg)','Total GW (kg)','Avg NW (kg)','Grades'];
+  const rows = Object.entries(fins).sort((a,b)=>b[1].nw-a[1].nw)
+    .map(([f,v])=>[f,v.cnt,v.nw,v.gw,v.cnt?Math.round(v.nw/v.cnt):0,[...v.grades].join(', ')]);
+  XLSX.utils.book_append_sheet(wb,'Finish-wise',XLSX.utils.aoa_to_sheet([headers,...rows]));
+  XLSX.writeFile(wb,'BNPL_Finish_Report_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showNotif('Finish-wise report exported!');
+}
+
+function switchTab(el, paneId) {
+  el.parentNode.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById(paneId).classList.add('active');
+}
+
+// ===================== IMPORT / EXPORT =====================
+function importExcel(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const wb = XLSX.read(ev.target.result, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {defval:''});
+      if(!rows.length) { showNotif('No data found in Excel!'); return; }
+      const map = {
+        'date':'date','manufcatruer coil no':'mfr','manufacturer coil no':'mfr','bnpl coil no':'bnpl',
+        'location':'location','grade 1':'grade1','grade 2':'grade2','thick':'thick','actual thick':'actThick',
+        'min':'tMin','max':'tMax','widths':'width','actual widths':'actWidth','length':'length',
+        'finish':'finish','coating':'coating','make':'make','hsn':'hsn','hsn code':'hsn','pcs':'pcs','nw':'nw','gw':'gw',
+        'remarks':'remarks','qulaity':'quality','quality':'quality','mtc':'mtc','process':'process'
+      };
+      let added = 0;
+      rows.forEach((r,idx) => {
+        const obj = {id: Date.now()+idx};
+        Object.entries(r).forEach(([k,v]) => { const mk = map[k.toLowerCase().trim()]; if(mk && !obj[mk]) obj[mk]=String(v); });
+        if(obj.bnpl || obj.mfr) { obj.nw=+obj.nw||0; obj.gw=+obj.gw||0; obj.pcs=+obj.pcs||1; coils.push(obj); added++; }
+      });
+      showNotif(`✅ Imported ${added} coils from Excel!`);
+      populateFilters(); renderCoilTable();
+    } catch(err) { showNotif('Import error: '+err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+  e.target.value='';
+}
+
+function exportExcel() {
+  const headers = ['Date','Mfr Coil No','BNPL Coil No','Location','Grade 1','Grade 2','Thick','Act.Thick','T.Min','T.Max','Width','Act.Width','W.Min','W.Max','Length','Finish','Coating','Make','HSN','Pcs','NW (kg)','GW (kg)','Quality','Process','MTC','Remarks'];
+  const rows = coils.map(c=>[c.date,c.mfr,c.bnpl,c.location,c.grade1,c.grade2,c.thick,c.actThick,c.tMin,c.tMax,c.width,c.actWidth,c.wMin,c.wMax,c.length,c.finish,c.coating,c.make,c.hsn||'',c.pcs,c.nw,c.gw,c.quality,c.process,c.mtc,c.remarks]);
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([headers,...rows]);
+  ws['!cols'] = headers.map(()=>({wch:14}));
+  XLSX.utils.book_append_sheet(wb,'Coil Master',ws);
+
+  // MTR sheet
+  const mtrH = ['BNPL Coil No','Mfr Coil No','Heat No','Grade','Thick','Width','Make','C%','Si%','Mn%','P%','S%','Cr%','Ni%','Mo%','YS (MPa)','UTS (MPa)','Elong%','HRB','Result'];
+  const mtrR = mtrData.map(m=>[m.bnpl,m.mfr,m.heatNo,m.grade,m.thick,m.width,m.make,m.c,m.si,m.mn,m.p,m.s,m.cr,m.ni,m.mo,m.ys,m.uts,m.elong,m.hrb,m.result]);
+  XLSX.utils.book_append_sheet(wb,'MTR',XLSX.utils.aoa_to_sheet([mtrH,...mtrR]));
+
+  // CTL sheet
+  const ctlH = ['Date','BNPL Coil No','Parent','Cut Length','Sheets','Sheet Wt','Total Wt','Scrap','Operator','Status','Remarks'];
+  const ctlR = ctlJobs.map(j=>[j.date,j.bnpl,j.parent,j.cutLength,j.sheets,j.sheetWt,j.totalWt,j.scrap,j.operator,j.status,j.remarks]);
+  XLSX.utils.book_append_sheet(wb,'CTL Log',XLSX.utils.aoa_to_sheet([ctlH,...ctlR]));
+
+  // Slitting sheet
+  const sltH = ['Date','BNPL Coil No','Parent','Slit Widths','Strips','Strip Wt','Total Wt','Scrap','Operator','Status','Remarks'];
+  const sltR = slitJobs.map(j=>[j.date,j.bnpl,j.parent,j.slitWidths,j.strips,j.stripWt,j.totalWt,j.scrap,j.operator,j.status,j.remarks]);
+  XLSX.utils.book_append_sheet(wb,'Slitting Log',XLSX.utils.aoa_to_sheet([sltH,...sltR]));
+
+  XLSX.writeFile(wb,'BNPL_Stock_Export_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showNotif('Excel exported!');
+}
+
+// ===================== UTILS =====================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showNotif(msg) {
+  const n = document.getElementById('notif'); n.textContent=msg; n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'), 3000);
+}
+function printTable(id) { window.print(); }
+
+function exportProfitReport() {
+  if(!canSeePrice()) { showNotif('Access denied.'); return; }
+  const headers = ['BNPL Coil No','Grade','Thick','Width','NW (kg)','Cost ₹/kg','Sell ₹/kg','Interest ₹/kg','Days Held','Total Cost','Revenue','Profit/Loss','Margin %','Status','Allocated To'];
+  const rows = coils.map(c=>{
+    const pl = calcProfitLoss(c);
+    return [c.bnpl,c.grade1+' '+c.grade2,c.thick,c.width,c.nw,c.costPrice||0,c.price||0,pl?pl.interestPerKg:0,pl?pl.daysHeld:0,pl?pl.totalCostWithInt:0,pl?pl.revenue:0,pl?pl.profit:0,pl?pl.margin:0,c.status,c.allocatedTo||''];
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,'Profit-Loss',XLSX.utils.aoa_to_sheet([headers,...rows]));
+  XLSX.writeFile(wb,'BNPL_ProfitLoss_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showNotif('Profit/Loss report exported!');
+}
+
+// ===================== PRODUCTS DATA =====================
+const PRODUCT_TYPES = ['Angle','Pipe','Flat Bar','Channel','Sheet','Round Bar','Square Bar','Coil Strip','Slit Coil','Other'];
+const PRODUCT_TYPE_ICONS = {Angle:'📐',Pipe:'🔩','Flat Bar':'📏',Channel:'🔲',Sheet:'⬛','Round Bar':'⚫','Square Bar':'🔷','Coil Strip':'🔁','Slit Coil':'🔄',Other:'📦'};
+
+let products = [
+  {id:1,date:'2025-02-22',prodNo:'BNPL-ANG-001',type:'Angle',grade1:'SS',grade2:'304',size:'50×50×5',thick:'5',length:6000,finish:'2B',make:'JSPL',hsn:'7222',pcs:20,nw:980,gw:1010,quality:'Prime',sourceCoil:'BNPL-SS-001',mtc:'Yes',status:'Available',allocatedTo:'',price:210,costPrice:185,interestRate:12,remarks:'Equal angle'},
+  {id:2,date:'2025-02-25',prodNo:'BNPL-PIPE-001',type:'Pipe',grade1:'SS',grade2:'316L',size:'2" SCH40',thick:'3.9',length:6000,finish:'2B',make:'JSPL',hsn:'7304',pcs:15,nw:1240,gw:1280,quality:'Prime',sourceCoil:'BNPL-SS-002',mtc:'Yes',status:'Held',allocatedTo:'Apex Metals',price:260,costPrice:225,interestRate:12,remarks:'Seamless pipe'},
+  {id:3,date:'2025-03-01',prodNo:'BNPL-FB-001',type:'Flat Bar',grade1:'MS',grade2:'HR',size:'50×6',thick:'6',length:6000,finish:'Hot Rolled',make:'SAIL',hsn:'7216',pcs:30,nw:2160,gw:2220,quality:'Prime',sourceCoil:'BNPL-MS-001',mtc:'Yes',status:'Available',allocatedTo:'',price:88,costPrice:75,interestRate:12,remarks:''},
+  {id:4,date:'2025-03-05',prodNo:'BNPL-CH-001',type:'Channel',grade1:'MS',grade2:'HR',size:'100×50×5',thick:'5',length:6000,finish:'Hot Rolled',make:'SAIL',hsn:'7216',pcs:10,nw:1650,gw:1700,quality:'Prime',sourceCoil:'BNPL-MS-003',mtc:'Yes',status:'Blocked',allocatedTo:'Metro Infra',price:91,costPrice:78,interestRate:12,remarks:'C-channel'},
+  {id:5,date:'2025-03-08',prodNo:'BNPL-SHT-001',type:'Sheet',grade1:'AL',grade2:'1050',size:'1000×2000',thick:'0.8',length:2000,finish:'Mill Finish',make:'HINDALCO',hsn:'7606',pcs:50,nw:2100,gw:2160,quality:'Prime',sourceCoil:'BNPL-AL-001',mtc:'Yes',status:'Available',allocatedTo:'',price:330,costPrice:315,interestRate:12,remarks:'From CTL'},
+  {id:6,date:'2025-03-10',prodNo:'BNPL-ANG-002',type:'Angle',grade1:'SS',grade2:'202',size:'40×40×4',thick:'4',length:6000,finish:'BA',make:'JSPL',hsn:'7222',pcs:25,nw:760,gw:790,quality:'Prime',sourceCoil:'BNPL-SS-003',mtc:'Yes',status:'Available',allocatedTo:'',price:190,costPrice:168,interestRate:12,remarks:''},
+  {id:7,date:'2025-03-12',prodNo:'BNPL-PIPE-002',type:'Pipe',grade1:'SS',grade2:'430',size:'1.5" SCH20',thick:'2.77',length:6000,finish:'2B',make:'POSCO',hsn:'7304',pcs:20,nw:940,gw:970,quality:'Prime',sourceCoil:'BNPL-SS-004',mtc:'Yes',status:'Available',allocatedTo:'',price:175,costPrice:155,interestRate:12,remarks:''},
+  {id:8,date:'2025-03-15',prodNo:'BNPL-FB-002',type:'Flat Bar',grade1:'SS',grade2:'304L',size:'75×8',thick:'8',length:3000,finish:'No.1',make:'POSCO',hsn:'7222',pcs:12,nw:1620,gw:1660,quality:'Prime',sourceCoil:'BNPL-SS-005',mtc:'Yes',status:'Dispatched',allocatedTo:'Galaxy Traders',price:220,costPrice:198,interestRate:12,remarks:'Dispatched 14 Mar'},
+  {id:9,date:'2025-03-18',prodNo:'BNPL-SHT-002',type:'Sheet',grade1:'AL',grade2:'3003',size:'1250×2500',thick:'1.2',length:2500,finish:'Mill Finish',make:'HINDALCO',hsn:'7606',pcs:40,nw:3100,gw:3180,quality:'Prime',sourceCoil:'BNPL-AL-002',mtc:'Yes',status:'Available',allocatedTo:'',price:310,costPrice:298,interestRate:12,remarks:'Painted coated'},
+  {id:10,date:'2025-03-20',prodNo:'BNPL-RB-001',type:'Round Bar',grade1:'SS',grade2:'304',size:'Ø25mm',thick:'25',length:6000,finish:'Bright',make:'JSPL',hsn:'7222',pcs:18,nw:840,gw:870,quality:'Prime',sourceCoil:'',mtc:'Yes',status:'Available',allocatedTo:'',price:230,costPrice:205,interestRate:12,remarks:'Bright annealed'},
+];
+
+let editingProductId = null;
+
+const prodFields = [
+  {key:'date',label:'Date',type:'date'},
+  {key:'prodNo',label:'Product No',type:'text'},
+  {key:'type',label:'Product Type',type:'select',opts:PRODUCT_TYPES},
+  {key:'grade1',label:'Grade 1',type:'text'},
+  {key:'grade2',label:'Grade 2',type:'text'},
+  {key:'size',label:'Size / Spec',type:'text'},
+  {key:'thick',label:'Thickness (mm)',type:'text'},
+  {key:'length',label:'Length (mm)',type:'number'},
+  {key:'finish',label:'Finish',type:'text'},
+  {key:'make',label:'Make / Mill',type:'text'},
+  {key:'hsn',label:'HSN Code',type:'text'},
+  {key:'pcs',label:'Pcs / Bundles',type:'number'},
+  {key:'nw',label:'Net Weight (kg)',type:'number'},
+  {key:'gw',label:'Gross Weight (kg)',type:'number'},
+  {key:'quality',label:'Quality',type:'select',opts:['Prime','2nd','Scrap']},
+  {key:'sourceCoil',label:'Source Coil (BNPL No)',type:'text'},
+  {key:'mtc',label:'MTC Available',type:'select',opts:['Yes','No']},
+  {key:'status',label:'Status',type:'select',opts:['Available','Held','Blocked','Dispatched']},
+  {key:'allocatedTo',label:'Allocated To (Customer)',type:'text'},
+  {key:'price',label:'Selling Price (₹/kg)',type:'number',priceOnly:true},
+  {key:'costPrice',label:'Cost Price (₹/kg)',type:'number',priceOnly:true},
+  {key:'interestRate',label:'Interest Rate (% p.a.)',type:'number',priceOnly:true},
+  {key:'remarks',label:'Remarks',type:'text'},
+];
+
+// ===================== PRODUCT RENDERING =====================
+function getFilteredProducts() {
+  const fv = id => (document.getElementById(id)||{}).value||'';
+  return products.filter(p =>
+    (!fv('pf-type') || p.type===fv('pf-type')) &&
+    (!fv('pf-bnpl') || p.prodNo.toLowerCase().includes(fv('pf-bnpl').toLowerCase())) &&
+    (!fv('pf-grade1') || p.grade1===fv('pf-grade1')) &&
+    (!fv('pf-grade2') || p.grade2===fv('pf-grade2')) &&
+    (!fv('pf-size') || p.size.toLowerCase().includes(fv('pf-size').toLowerCase()) || p.thick.includes(fv('pf-size'))) &&
+    (!fv('pf-finish') || p.finish===fv('pf-finish')) &&
+    (!fv('pf-make') || p.make===fv('pf-make')) &&
+    (!fv('pf-status') || p.status===fv('pf-status'))
+  );
+}
+
+function renderProducts() {
+  populateProductFilters();
+  const filtered = getFilteredProducts();
+  const showPrice = canSeePrice();
+
+  // Toggle price header columns
+  ['prod-price-th','prod-cost-th','prod-pl-th'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.style.display=showPrice?'':'none';
+  });
+
+  // KPI bar
+  const totalNW = products.reduce((s,p)=>s+(+p.nw||0),0);
+  const byType = {};
+  products.forEach(p=>{ byType[p.type]=(byType[p.type]||0)+1; });
+  const topType = Object.entries(byType).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('prod-kpi-row').innerHTML = `
+    <div class="kpi blue"><label>Total Products</label><div class="val">${products.length}</div><div class="sub">${Object.keys(byType).length} types</div></div>
+    <div class="kpi green"><label>Total NW</label><div class="val">${(totalNW/1000).toFixed(2)} MT</div></div>
+    <div class="kpi orange"><label>Available</label><div class="val">${products.filter(p=>p.status==='Available').length}</div></div>
+    <div class="kpi"><label>Held / Blocked</label><div class="val">${products.filter(p=>p.status==='Held'||p.status==='Blocked').length}</div></div>
+    <div class="kpi blue"><label>Top Type</label><div class="val" style="font-size:16px;">${topType?PRODUCT_TYPE_ICONS[topType[0]]||'📦':''} ${topType?topType[0]:'-'}</div><div class="sub">${topType?topType[1]+' items':''}</div></div>`;
+
+  const tb = document.getElementById('prod-tbody');
+  tb.innerHTML = filtered.map((p,i)=>{
+    const stMeta = STATUS_META[p.status]||STATUS_META['Available'];
+    const pl = showPrice ? calcProfitLoss(p) : null;
+    const icon = PRODUCT_TYPE_ICONS[p.type]||'📦';
+    const priceCell = showPrice
+      ? `<td class="price-cell">₹${(+p.price||0).toLocaleString()}</td><td class="price-cell">₹${(+p.costPrice||0).toLocaleString()}</td>`
+      : '';
+    const plCell = showPrice
+      ? (pl ? `<td style="color:${+pl.profit>=0?'#27ae60':'#e74c3c'};font-weight:700;">${+pl.profit>=0?'+':''}₹${(+pl.profit).toLocaleString()}<br><span style="font-size:10px;font-weight:400;">${pl.margin}%</span></td>`
+            : `<td style="font-size:11px;color:var(--muted);">—</td>`)
+      : '';
+    return `<tr class="${stMeta.cls}">
+      <td>${i+1}</td>
+      <td>${p.date}</td>
+      <td><b>${p.prodNo}</b></td>
+      <td><span style="font-size:14px;">${icon}</span> ${p.type}</td>
+      <td>${p.grade1}</td><td>${p.grade2}</td>
+      <td><b>${p.size}</b></td><td>${p.thick} mm</td><td>${p.length}</td>
+      <td>${p.finish}</td><td>${p.make}</td><td>${p.hsn||'-'}</td>
+      <td>${p.pcs}</td>
+      <td><b>${(+p.nw).toLocaleString()}</b></td><td>${(+p.gw).toLocaleString()}</td>
+      <td><span class="pill ${p.quality==='Prime'?'green':'orange'}">${p.quality}</span></td>
+      <td>${p.sourceCoil||'—'}</td>
+      <td><span class="pill ${p.mtc==='Yes'?'green':'red'}">${p.mtc}</span></td>
+      <td>${statusBadge(p)}</td>
+      ${priceCell}${plCell}
+      <td>${p.remarks||'-'}</td>
+      <td>
+        <button class="action-btn" title="View" onclick="viewProduct(${p.id})">👁️</button>
+        <button class="action-btn" title="Edit" onclick="openEditProduct(${p.id})">✏️</button>
+        <button class="action-btn" title="Status" onclick="openProductStatusModal(${p.id})">🏷️</button>
+        <button class="action-btn" title="Delete" onclick="deleteProduct(${p.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Summary bar
+  const fNW = filtered.reduce((s,p)=>s+(+p.nw||0),0);
+  const fGW = filtered.reduce((s,p)=>s+(+p.gw||0),0);
+  let priceSummary = '';
+  if(showPrice) {
+    const totRev = filtered.reduce((s,p)=>s+(+p.price||0)*(+p.nw||0),0);
+    const totCost = filtered.reduce((s,p)=>s+(+p.costPrice||0)*(+p.nw||0),0);
+    const totPL = totRev - totCost;
+    priceSummary = `<div class="sum-item"><label>Potential Revenue</label><span style="font-size:15px;">₹${(totRev/100000).toFixed(2)}L</span></div>
+      <div class="sum-item"><label>Gross P/L</label><span style="font-size:15px;color:${totPL>=0?'#27ae60':'#e74c3c'}">${totPL>=0?'+':''}₹${(totPL/100000).toFixed(2)}L</span></div>`;
+  }
+  document.getElementById('prod-summary-bar').innerHTML = `<div class="summary-panel">
+    <h4>Showing ${filtered.length} of ${products.length} products</h4>
+    <div class="summary-grid">
+      <div class="sum-item"><label>Items</label><span>${filtered.length}</span></div>
+      <div class="sum-item"><label>Total NW</label><span>${(fNW/1000).toFixed(3)} MT</span></div>
+      <div class="sum-item"><label>Total GW</label><span>${(fGW/1000).toFixed(3)} MT</span></div>
+      <div class="sum-item"><label>Avg NW</label><span>${filtered.length?Math.round(fNW/filtered.length):0} kg</span></div>
+      ${priceSummary}
+    </div></div>`;
+}
+
+function populateProductFilters() {
+  const unique = key => [...new Set(products.map(p=>p[key]).filter(Boolean))].sort();
+  const fillSel = (id, key, isType) => {
+    const el=document.getElementById(id); if(!el) return;
+    const cur=el.value;
+    const opts = isType ? PRODUCT_TYPES : unique(key);
+    el.innerHTML='<option value="">'+el.options[0]?.text+'</option>'+opts.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join('');
+  };
+  fillSel('pf-type','type',true);
+  fillSel('pf-grade1','grade1');
+  fillSel('pf-grade2','grade2');
+  fillSel('pf-finish','finish');
+  fillSel('pf-make','make');
+}
+
+function filterProducts() { renderProducts(); }
+function clearProductFilters() {
+  ['pf-type','pf-bnpl','pf-grade1','pf-grade2','pf-size','pf-finish','pf-make','pf-status'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  renderProducts();
+}
+
+// ===================== PRODUCT CRUD =====================
+function openAddProduct() {
+  editingProductId = null;
+  document.getElementById('map-title').textContent = 'Add New Product';
+  renderProductForm({type:'Angle',quality:'Prime',mtc:'Yes',status:'Available',interestRate:12});
+  openModal('modal-add-product');
+}
+function openEditProduct(id) {
+  editingProductId = id;
+  const p = products.find(x=>x.id===id);
+  document.getElementById('map-title').textContent = 'Edit Product: '+p.prodNo;
+  renderProductForm(p);
+  openModal('modal-add-product');
+}
+function renderProductForm(p) {
+  // Build source coil dropdown from existing coils
+  const coilOpts = coils.map(c=>`<option ${p.sourceCoil===c.bnpl?'selected':''}>${c.bnpl}</option>`).join('');
+  document.getElementById('prod-form-grid').innerHTML = prodFields
+    .filter(f=>!f.priceOnly||canEditPrice())
+    .map(f=>{
+      let input;
+      if(f.key==='sourceCoil') {
+        input=`<select id="pf_${f.key}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;"><option value="">— None —</option>${coilOpts}</select>`;
+      } else if(f.type==='select') {
+        input=`<select id="pf_${f.key}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;">${f.opts.map(o=>`<option ${p[f.key]===o?'selected':''}>${o}</option>`).join('')}</select>`;
+      } else {
+        input=`<input type="${f.type}" id="pf_${f.key}" value="${p[f.key]||''}" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:5px;font-size:13px;">`;
+      }
+      return `<div class="detail-item"><label>${f.label}${f.priceOnly?'<span style="font-size:9px;background:#e8d4f0;color:#6a10a8;padding:1px 5px;border-radius:8px;margin-left:5px;">Admin</span>':''}</label>${input}</div>`;
+    }).join('');
+}
+function saveProduct() {
+  const obj={};
+  prodFields.filter(f=>!f.priceOnly||canEditPrice()).forEach(f=>{
+    const el=document.getElementById('pf_'+f.key); if(el) obj[f.key]=el.value;
+  });
+  obj.pcs=+obj.pcs||0; obj.nw=+obj.nw||0; obj.gw=+obj.gw||0; obj.length=+obj.length||0;
+  if(canEditPrice()){ obj.price=+obj.price||0; obj.costPrice=+obj.costPrice||0; obj.interestRate=+obj.interestRate||12; }
+  if(editingProductId) {
+    const idx=products.findIndex(p=>p.id===editingProductId);
+    products[idx]={...products[idx],...obj};
+    showNotif('Product updated!');
+  } else {
+    obj.id=Date.now(); products.push(obj);
+    showNotif('Product added!');
+  }
+  closeModal('modal-add-product'); renderProducts();
+}
+function deleteProduct(id) {
+  if(!confirm('Delete this product?')) return;
+  products=products.filter(p=>p.id!==id); renderProducts(); showNotif('Product deleted.');
+}
+
+function viewProduct(id) {
+  const p = products.find(x=>x.id===id);
+  const pl = canSeePrice() ? calcProfitLoss(p) : null;
+  const icon = PRODUCT_TYPE_ICONS[p.type]||'📦';
+  document.getElementById('mpd-title').textContent = `${icon} ${p.type} — ${p.prodNo}`;
+  document.getElementById('mpd-body').innerHTML = `
+    <div class="section-title">📌 Product Details</div>
+    <div class="detail-grid">
+      ${di('Date',p.date)}${di('Product No',p.prodNo)}${di('Type',icon+' '+p.type)}${di('Source Coil',p.sourceCoil||'—')}
+      ${di('Grade 1',p.grade1)}${di('Grade 2',p.grade2)}${di('Size / Spec',p.size)}${di('Thickness',p.thick+' mm')}
+      ${di('Length',p.length+' mm')}${di('Finish',p.finish)}${di('Make',p.make)}${di('HSN',p.hsn||'—')}
+      ${di('Pcs / Bundles',p.pcs)}${di('Net Weight',(+p.nw).toLocaleString()+' kg')}${di('Gross Weight',(+p.gw).toLocaleString()+' kg')}
+      ${di('Quality',p.quality)}${di('MTC',p.mtc)}${di('Remarks',p.remarks||'—')}
+    </div>
+    <div class="section-title">🏷️ Status & Allocation</div>
+    <div class="detail-grid">
+      ${di('Status',p.status)}${di('Allocated To',p.allocatedTo||'—')}
+    </div>
+    ${canSeePrice() ? `
+    <div class="section-title">💰 Pricing & Profitability</div>
+    <div class="detail-grid">
+      ${di('Selling Price','₹'+(+p.price||0).toLocaleString()+' /kg')}
+      ${di('Cost Price','₹'+(+p.costPrice||0).toLocaleString()+' /kg')}
+      ${di('Interest Rate',(p.interestRate||12)+'% p.a.')}
+      ${pl?`<div class="detail-item"><label>Profit / Loss</label><span style="color:${+pl.profit>=0?'#27ae60':'#e74c3c'};font-size:18px;">${+pl.profit>=0?'+':''}₹${(+pl.profit).toLocaleString()}</span></div>`:''}
+      ${pl?di('Margin',pl.margin+'%'):''}${pl?di('Days Held',pl.daysHeld+'d'):''}
+    </div>` : ''}`;
+  openModal('modal-prod-detail');
+}
+
+function openProductStatusModal(id) {
+  const p = products.find(x=>x.id===id);
+  document.getElementById('status-modal-body').innerHTML = `<div style="padding:20px;">
+    <h3 style="color:var(--primary);margin-bottom:16px;">Change Status — ${p.prodNo}</h3>
+    <div style="margin-bottom:12px;"><label style="font-size:12px;font-weight:600;color:var(--primary);display:block;margin-bottom:5px;">Status</label>
+    <select id="sm-status" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:14px;">
+      ${Object.keys(STATUS_META).map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}
+    </select></div>
+    <div style="margin-bottom:16px;"><label style="font-size:12px;font-weight:600;color:var(--primary);display:block;margin-bottom:5px;">Allocated To (Customer Name)</label>
+    <input type="text" id="sm-alloc" value="${p.allocatedTo||''}" placeholder="e.g. Apex Metals Pvt Ltd" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:14px;"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn" onclick="closeModal('modal-status')">Cancel</button>
+      <button class="btn primary" onclick="saveProdStatus(${id})">💾 Save</button>
+    </div></div>`;
+  openModal('modal-status');
+}
+function saveProdStatus(id) {
+  const p = products.find(x=>x.id===id);
+  p.status = document.getElementById('sm-status').value;
+  p.allocatedTo = document.getElementById('sm-alloc').value;
+  closeModal('modal-status'); renderProducts();
+  showNotif(`Status → ${p.status}${p.allocatedTo?' ('+p.allocatedTo+')':''}`);
+}
+
+function exportProductsExcel() {
+  const wb = XLSX.utils.book_new();
+  const headers = ['Date','Product No','Type','Grade 1','Grade 2','Size','Thickness','Length','Finish','Make','HSN','Pcs','NW (kg)','GW (kg)','Quality','Source Coil','MTC','Status','Allocated To','Remarks'];
+  const rows = products.map(p=>[p.date,p.prodNo,p.type,p.grade1,p.grade2,p.size,p.thick,p.length,p.finish,p.make,p.hsn||'',p.pcs,p.nw,p.gw,p.quality,p.sourceCoil||'',p.mtc,p.status,p.allocatedTo||'',p.remarks||'']);
+  XLSX.utils.book_append_sheet(wb,'Products',XLSX.utils.aoa_to_sheet([headers,...rows]));
+  // Type summary sheet
+  const byType={};
+  products.forEach(p=>{ if(!byType[p.type]) byType[p.type]={cnt:0,pcs:0,nw:0}; byType[p.type].cnt++; byType[p.type].pcs+=(+p.pcs||0); byType[p.type].nw+=(+p.nw||0); });
+  const sh2=[['Type','Items','Total Pcs','Total NW (kg)'],...Object.entries(byType).map(([t,v])=>[t,v.cnt,v.pcs,v.nw])];
+  XLSX.utils.book_append_sheet(wb,'Product Summary',XLSX.utils.aoa_to_sheet(sh2));
+  XLSX.writeFile(wb,'BNPL_Products_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  showNotif('Products exported!');
+}
+
+// clearFilters is defined earlier and already handles f-status via filterCoils()
+
+// Init — show login, don't auto-render
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+</script>
+</body>
+</html>
