@@ -788,6 +788,7 @@ const ROLE_PERMS = {
 };
 let currentUser = null;
 
+async 
 async function doLogin() {
 
   const u = document.getElementById('login-user').value.trim()
@@ -800,18 +801,25 @@ async function doLogin() {
     .eq('password', p)
     .single()
 
-  if(error || !data) {
+  if (error || !data) {
     document.getElementById('login-err').textContent =
       '❌ Invalid username or password.'
     return
   }
 
-  currentUser = data
+  currentUser = {
+    ...data,
+    roleLabel: data.role,
+    color: '#1a3a5c'
+  }
 
-  document.getElementById('login-screen').style.display='none'
+  document.getElementById('login-screen').style.display = 'none'
 
   document.getElementById('user-avatar').textContent =
     data.name[0].toUpperCase()
+
+  document.getElementById('user-avatar').style.background =
+    '#1a3a5c'
 
   document.getElementById('user-name-display').textContent =
     data.name
@@ -819,8 +827,15 @@ async function doLogin() {
   document.getElementById('user-role-display').textContent =
     data.role
 
+  document.getElementById('um-name').textContent =
+    data.name
+
+  document.getElementById('um-role').textContent =
+    data.role
+
   renderDashboard()
 }
+  
 function showUserMenu() {
   const m = document.getElementById('user-menu');
   m.style.display = m.style.display==='none'?'block':'none';
