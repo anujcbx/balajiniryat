@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+
+const supabaseUrl = 'https://lpqecuuphkoqnqpkfgsl.supabase.co'
+const supabaseKey = 'sb_publishable_O5eh7N8xYGBUCrAHNjsMyQ_WLA1dlJr'
+
+const client = supabase.createClient(
+  supabaseUrl,
+  supabaseKey
+)
+
+console.log("Supabase Connected")
+
+</script>
+
+  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Balaji Niryaat Pvt Ltd — Stock & Production System</title>
